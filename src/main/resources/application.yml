@@ -26,3 +26,5 @@ app:
     expiration: 3600000
   cron:
     diario: "0 0 8 * * *"
+
+
