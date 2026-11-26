@@ -1,0 +1,71 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/notificaciones?leida=true&page=1542&size=5605&sort=string,string"
+  method: GET
+  headers:
+    - key: Accept
+      value: "*/*"
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+  queryParams:
+    leida: "true"
+    page: "1542"
+    size: "5605"
+    sort: string,string
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: "*/*"
+  body:
+    type: text
+    content: |-
+      {
+        "totalElements": 4985,
+        "totalPages": 671,
+        "size": 1367,
+        "content": [
+          {
+            "id": 3043,
+            "tipo": "string",
+            "mensaje": "string",
+            "recurso": "string",
+            "recursoId": 174,
+            "leida": true,
+            "creadaEn": "1985-01-21T20:42:21.750Z"
+          },
+          {
+            "id": 5062,
+            "tipo": "string",
+            "mensaje": "string",
+            "recurso": "string",
+            "recursoId": 5455,
+            "leida": true,
+            "creadaEn": "2013-04-16T11:54:35.601Z"
+          }
+        ],
+        "number": 4202,
+        "sort": {
+          "empty": false,
+          "sorted": true,
+          "unsorted": false
+        },
+        "first": true,
+        "last": true,
+        "numberOfElements": 5504,
+        "pageable": {
+          "offset": 8056,
+          "sort": {
+            "empty": true,
+            "sorted": true,
+            "unsorted": false
+          },
+          "pageSize": 1864,
+          "pageNumber": 5546,
+          "paged": true,
+          "unpaged": true
+        },
+        "empty": true
+      }
+order: 1000

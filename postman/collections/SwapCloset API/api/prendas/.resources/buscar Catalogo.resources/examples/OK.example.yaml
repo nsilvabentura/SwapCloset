@@ -1,0 +1,114 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/prendas?categoriaId=9390&talla=string&estadoUso=BUEN_ESTADO&modalidad=PRESTAMO&ciudad=string&estiloId=9390&page=1542&size=5605&sort=string,string"
+  method: GET
+  headers:
+    - key: Accept
+      value: "*/*"
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+  queryParams:
+    categoriaId: "9390"
+    talla: string
+    estadoUso: BUEN_ESTADO
+    modalidad: PRESTAMO
+    ciudad: string
+    estiloId: "9390"
+    page: "1542"
+    size: "5605"
+    sort: string,string
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: "*/*"
+  body:
+    type: text
+    content: |-
+      {
+        "totalElements": 6306,
+        "totalPages": 1863,
+        "size": 9352,
+        "content": [
+          {
+            "id": 8223,
+            "titulo": "string",
+            "descripcion": "string",
+            "marca": "string",
+            "talla": "string",
+            "estadoUso": "USADA",
+            "modalidad": "AMBAS",
+            "estadoPublicacion": "RESERVADA",
+            "propietarioId": 3971,
+            "propietarioUsername": "string",
+            "ciudad": "string",
+            "categoriaId": 8507,
+            "categoriaNombre": "string",
+            "fotos": [
+              {
+                "id": 4884,
+                "url": "string",
+                "orden": 4039
+              },
+              {
+                "id": 4415,
+                "url": "string",
+                "orden": 1011
+              }
+            ],
+            "creadoEn": "1970-07-12T08:14:41.127Z"
+          },
+          {
+            "id": 6722,
+            "titulo": "string",
+            "descripcion": "string",
+            "marca": "string",
+            "talla": "string",
+            "estadoUso": "NUEVA_CON_ETIQUETA",
+            "modalidad": "PRESTAMO",
+            "estadoPublicacion": "BORRADOR",
+            "propietarioId": 844,
+            "propietarioUsername": "string",
+            "ciudad": "string",
+            "categoriaId": 702,
+            "categoriaNombre": "string",
+            "fotos": [
+              {
+                "id": 1122,
+                "url": "string",
+                "orden": 4955
+              },
+              {
+                "id": 3582,
+                "url": "string",
+                "orden": 2221
+              }
+            ],
+            "creadoEn": "1956-10-24T12:00:40.544Z"
+          }
+        ],
+        "number": 7501,
+        "sort": {
+          "empty": true,
+          "sorted": false,
+          "unsorted": false
+        },
+        "first": true,
+        "last": false,
+        "numberOfElements": 9649,
+        "pageable": {
+          "offset": 6540,
+          "sort": {
+            "empty": true,
+            "sorted": true,
+            "unsorted": false
+          },
+          "pageSize": 944,
+          "pageNumber": 2548,
+          "paged": false,
+          "unpaged": true
+        },
+        "empty": true
+      }
+order: 1000

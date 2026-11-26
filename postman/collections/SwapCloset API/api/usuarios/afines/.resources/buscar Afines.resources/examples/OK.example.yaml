@@ -1,0 +1,55 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/usuarios/afines"
+  method: GET
+  headers:
+    - key: Accept
+      value: "*/*"
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: "*/*"
+  body:
+    type: text
+    content: |-
+      [
+        {
+          "id": 9543,
+          "username": "string",
+          "nombre": "string",
+          "apellidos": "string",
+          "ciudad": "string",
+          "biografia": "string",
+          "tallaCamiseta": "string",
+          "tallaPantalon": 6263,
+          "tallaCalzado": 263,
+          "estilos": [
+            "string",
+            "string"
+          ],
+          "mediaValoraciones": 8159.939311514668,
+          "totalValoraciones": 5822
+        },
+        {
+          "id": 7433,
+          "username": "string",
+          "nombre": "string",
+          "apellidos": "string",
+          "ciudad": "string",
+          "biografia": "string",
+          "tallaCamiseta": "string",
+          "tallaPantalon": 1500,
+          "tallaCalzado": 6725,
+          "estilos": [
+            "string",
+            "string"
+          ],
+          "mediaValoraciones": 2965.2204962491514,
+          "totalValoraciones": 9837
+        }
+      ]
+order: 1000

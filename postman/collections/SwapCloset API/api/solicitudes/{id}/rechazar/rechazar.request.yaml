@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/api/solicitudes/:id/rechazar"
+method: PATCH
+headers:
+  Accept: "*/*"
+pathVariables:
+  id: "9390"
+settings: {}
+examples: ./.resources/rechazar.resources/examples
+order: 1000

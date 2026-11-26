@@ -1,0 +1,28 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/registro"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: "*/*"
+body:
+  type: json
+  content: |-
+    {
+      "apellidos": "string",
+      "ciudad": "string",
+      "email": "string",
+      "estilosIds": [
+        9068
+      ],
+      "fechaNacimiento": "1975-04-23",
+      "nombre": "string",
+      "password": "string",
+      "username": "string",
+      "biografia": "string",
+      "tallaCamiseta": "string",
+      "tallaPantalon": 6543,
+      "tallaCalzado": 3426
+    }
+settings: {}
+examples: ./.resources/registrar.resources/examples
+order: 1000

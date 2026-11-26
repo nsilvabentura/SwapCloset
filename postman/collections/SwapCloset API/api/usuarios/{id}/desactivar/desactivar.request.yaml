@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{baseUrl}}/api/usuarios/:id/desactivar"
+method: PATCH
+pathVariables:
+  id: "9390"
+settings: {}
+examples: ./.resources/desactivar.resources/examples
+order: 1000

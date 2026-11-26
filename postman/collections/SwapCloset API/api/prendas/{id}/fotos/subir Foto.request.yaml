@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/prendas/:id/fotos"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: "*/*"
+pathVariables:
+  id: "9390"
+body:
+  type: json
+  content: |-
+    {
+      "archivo": "string"
+    }
+settings: {}
+examples: ./.resources/subir Foto.resources/examples
+order: 2000

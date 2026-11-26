@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/api/solicitudes/:id/cancelar"
+method: PATCH
+headers:
+  Accept: "*/*"
+pathVariables:
+  id: "9390"
+settings: {}
+examples: ./.resources/cancelar.resources/examples
+order: 1000

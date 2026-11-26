@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{baseUrl}}/api/notificaciones/:id/leer"
+method: PATCH
+pathVariables:
+  id: "9390"
+settings: {}
+examples: ./.resources/marcar Leida.resources/examples
+order: 1000

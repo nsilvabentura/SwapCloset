@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/api/prendas/:id/publicar"
+method: PATCH
+headers:
+  Accept: "*/*"
+pathVariables:
+  id: "9390"
+settings: {}
+examples: ./.resources/publicar.resources/examples
+order: 1000

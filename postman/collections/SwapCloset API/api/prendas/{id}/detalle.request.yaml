@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/api/prendas/:id"
+method: GET
+headers:
+  Accept: "*/*"
+pathVariables:
+  id: "9390"
+settings: {}
+examples: ./.resources/detalle.resources/examples
+order: 3000

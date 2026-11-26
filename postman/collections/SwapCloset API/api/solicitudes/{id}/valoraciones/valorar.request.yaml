@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/api/solicitudes/:id/valoraciones"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: "*/*"
+pathVariables:
+  id: "9390"
+body:
+  type: json
+  content: |-
+    {
+      "puntuacion": 2,
+      "comentario": "string"
+    }
+settings: {}
+examples: ./.resources/valorar.resources/examples
+order: 1000

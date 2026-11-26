@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{baseUrl}}/api/admin/informes/actividad-mensual"
+method: GET
+headers:
+  Accept: "*/*"
+settings: {}
+examples: ./.resources/actividad Mensual.resources/examples
+order: 1000

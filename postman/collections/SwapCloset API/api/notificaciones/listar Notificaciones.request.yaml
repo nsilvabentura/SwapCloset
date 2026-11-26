@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/notificaciones?leida=true&page=1542&size=5605&sort=string,string"
+method: GET
+headers:
+  Accept: "*/*"
+queryParams:
+  leida: "true"
+  page: "1542"
+  size: "5605"
+  sort: string,string
+settings: {}
+examples: ./.resources/listar Notificaciones.resources/examples
+order: 2000

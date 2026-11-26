@@ -1,0 +1,35 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/categorias"
+  method: GET
+  headers:
+    - key: Accept
+      value: "*/*"
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: "*/*"
+  body:
+    type: text
+    content: |-
+      [
+        {
+          "id": 3425,
+          "nombre": "string",
+          "icono": "string",
+          "color": "string",
+          "prendasDisponibles": 6651
+        },
+        {
+          "id": 678,
+          "nombre": "string",
+          "icono": "string",
+          "color": "string",
+          "prendasDisponibles": 100
+        }
+      ]
+order: 1000

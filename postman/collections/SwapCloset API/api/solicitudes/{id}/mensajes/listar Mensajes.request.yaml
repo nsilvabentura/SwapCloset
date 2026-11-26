@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/solicitudes/:id/mensajes?page=1542&size=5605&sort=string,string"
+method: GET
+headers:
+  Accept: "*/*"
+queryParams:
+  page: "1542"
+  size: "5605"
+  sort: string,string
+pathVariables:
+  id: "9390"
+settings: {}
+examples: ./.resources/listar Mensajes.resources/examples
+order: 1000

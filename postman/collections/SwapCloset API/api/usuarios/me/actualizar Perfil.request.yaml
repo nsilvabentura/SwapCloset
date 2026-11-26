@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/api/usuarios/me"
+method: PUT
+headers:
+  Content-Type: application/json
+  Accept: "*/*"
+body:
+  type: json
+  content: |-
+    {
+      "apellidos": "string",
+      "ciudad": "string",
+      "estilosIds": [
+        2952
+      ],
+      "nombre": "string",
+      "biografia": "string",
+      "tallaCamiseta": "string",
+      "tallaPantalon": 2934,
+      "tallaCalzado": 3056
+    }
+settings: {}
+examples: ./.resources/actualizar Perfil.resources/examples
+order: 2000

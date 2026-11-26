@@ -1,0 +1,36 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/solicitudes/:id/mensajes"
+  method: POST
+  headers:
+    - key: Content-Type
+      value: application/json
+    - key: Accept
+      value: "*/*"
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+  pathVariables:
+    id: "9390"
+  body:
+    type: json
+    content: |-
+      {
+        "contenido": "string"
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: "*/*"
+  body:
+    type: text
+    content: |-
+      {
+        "id": 6133,
+        "contenido": "string",
+        "autorId": 1950,
+        "autorUsername": "string",
+        "enviadoEn": "1987-01-15T17:05:42.204Z"
+      }
+order: 1000

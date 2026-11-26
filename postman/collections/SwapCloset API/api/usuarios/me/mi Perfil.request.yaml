@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{baseUrl}}/api/usuarios/me"
+method: GET
+headers:
+  Accept: "*/*"
+settings: {}
+examples: ./.resources/mi Perfil.resources/examples
+order: 1000

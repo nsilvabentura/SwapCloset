@@ -1,0 +1,46 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/auth/registro"
+  method: POST
+  headers:
+    - key: Content-Type
+      value: application/json
+    - key: Accept
+      value: "*/*"
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+  body:
+    type: json
+    content: |-
+      {
+        "apellidos": "string",
+        "ciudad": "string",
+        "email": "string",
+        "estilosIds": [
+          9068
+        ],
+        "fechaNacimiento": "1975-04-23",
+        "nombre": "string",
+        "password": "string",
+        "username": "string",
+        "biografia": "string",
+        "tallaCamiseta": "string",
+        "tallaPantalon": 6543,
+        "tallaCalzado": 3426
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: "*/*"
+  body:
+    type: text
+    content: |-
+      {
+        "token": "string",
+        "idUsuario": 4550,
+        "username": "string",
+        "rol": "string"
+      }
+order: 1000

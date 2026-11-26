@@ -1,0 +1,37 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/solicitudes/:id/valoraciones"
+  method: POST
+  headers:
+    - key: Content-Type
+      value: application/json
+    - key: Accept
+      value: "*/*"
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+  pathVariables:
+    id: "9390"
+  body:
+    type: json
+    content: |-
+      {
+        "puntuacion": 2,
+        "comentario": "string"
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: "*/*"
+  body:
+    type: text
+    content: |-
+      {
+        "id": 5593,
+        "puntuacion": 7388,
+        "comentario": "string",
+        "evaluadorUsername": "string",
+        "creadaEn": "1999-08-17T09:26:37.285Z"
+      }
+order: 1000

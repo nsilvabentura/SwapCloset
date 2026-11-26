@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/api/prendas/:id"
+method: PUT
+headers:
+  Content-Type: application/json
+  Accept: "*/*"
+pathVariables:
+  id: "9390"
+body:
+  type: json
+  content: |-
+    {
+      "categoriaId": 9876,
+      "descripcion": "string",
+      "estadoUso": "BUEN_ESTADO",
+      "modalidad": "AMBAS",
+      "talla": "string",
+      "titulo": "string",
+      "marca": "string"
+    }
+settings: {}
+examples: ./.resources/actualizar.resources/examples
+order: 4000

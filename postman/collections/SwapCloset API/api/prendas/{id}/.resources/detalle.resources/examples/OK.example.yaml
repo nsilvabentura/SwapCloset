@@ -1,0 +1,49 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/prendas/:id"
+  method: GET
+  headers:
+    - key: Accept
+      value: "*/*"
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+  pathVariables:
+    id: "9390"
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: "*/*"
+  body:
+    type: text
+    content: |-
+      {
+        "id": 2892,
+        "titulo": "string",
+        "descripcion": "string",
+        "marca": "string",
+        "talla": "string",
+        "estadoUso": "COMO_NUEVA",
+        "modalidad": "PRESTAMO",
+        "estadoPublicacion": "RESERVADA",
+        "propietarioId": 1596,
+        "propietarioUsername": "string",
+        "ciudad": "string",
+        "categoriaId": 9983,
+        "categoriaNombre": "string",
+        "fotos": [
+          {
+            "id": 5731,
+            "url": "string",
+            "orden": 9756
+          },
+          {
+            "id": 6393,
+            "url": "string",
+            "orden": 5204
+          }
+        ],
+        "creadoEn": "2026-02-26T03:44:43.387Z"
+      }
+order: 1000

@@ -1,0 +1,31 @@
+$kind: collection
+auth:
+  type: bearer
+  credentials:
+    token: '{{token}}'
+variables:
+  - key: baseUrl
+    value: 'http://localhost:8080'
+  - key: token
+    value: ''
+  - key: prendaId
+    value: ''
+  - key: solicitudId
+    value: ''
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Estado HTTP correcto (200, 201 o 204)", function () {
+          pm.expect(pm.response.code).to.be.oneOf([200, 201, 204]);
+      });
+
+      pm.test("Tiempo de respuesta menor a 2 segundos", function () {
+          pm.expect(pm.response.responseTime).to.be.below(2000);
+      });
+
+      if (pm.response.code !== 204 && pm.response.text().length > 0) {
+          pm.test("La respuesta es un JSON válido", function () {
+              pm.response.to.be.json;
+          });
+      }

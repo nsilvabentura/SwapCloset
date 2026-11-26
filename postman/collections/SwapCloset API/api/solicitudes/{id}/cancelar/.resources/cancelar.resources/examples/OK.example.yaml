@@ -1,0 +1,35 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/solicitudes/:id/cancelar"
+  method: PATCH
+  headers:
+    - key: Accept
+      value: "*/*"
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+  pathVariables:
+    id: "9390"
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: "*/*"
+  body:
+    type: text
+    content: |-
+      {
+        "id": 2963,
+        "tipo": "INTERCAMBIO",
+        "estado": "CANCELADA",
+        "solicitanteId": 4984,
+        "solicitanteUsername": "string",
+        "prendaSolicitadaId": 8908,
+        "prendaSolicitadaTitulo": "string",
+        "prendaOfrecidaId": 1023,
+        "prendaOfrecidaTitulo": "string",
+        "fechaInicio": "2017-02-15",
+        "fechaFin": "1947-06-17",
+        "creadaEn": "2004-07-28T05:34:26.172Z"
+      }
+order: 1000

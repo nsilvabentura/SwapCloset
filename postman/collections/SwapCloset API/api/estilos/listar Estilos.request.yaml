@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{baseUrl}}/api/estilos"
+method: GET
+headers:
+  Accept: "*/*"
+settings: {}
+examples: ./.resources/listar Estilos.resources/examples
+order: 1000

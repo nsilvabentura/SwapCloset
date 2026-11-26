@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/solicitudes/:id/mensajes"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: "*/*"
+pathVariables:
+  id: "9390"
+body:
+  type: json
+  content: |-
+    {
+      "contenido": "string"
+    }
+settings: {}
+examples: ./.resources/enviar Mensaje.resources/examples
+order: 2000

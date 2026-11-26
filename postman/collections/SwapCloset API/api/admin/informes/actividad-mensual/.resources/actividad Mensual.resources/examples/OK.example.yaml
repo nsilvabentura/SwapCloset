@@ -1,0 +1,33 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/admin/informes/actividad-mensual"
+  method: GET
+  headers:
+    - key: Accept
+      value: "*/*"
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: "*/*"
+  body:
+    type: text
+    content: |-
+      [
+        {
+          "mes": "2018-04-24T05:51:41.927Z",
+          "finalizadas": 6144,
+          "categoria": "string",
+          "totalSolicitudes": 7070
+        },
+        {
+          "mes": "2025-06-19T01:09:58.336Z",
+          "finalizadas": 5298,
+          "categoria": "string",
+          "totalSolicitudes": 9924
+        }
+      ]
+order: 1000

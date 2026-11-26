@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/api/prendas?categoriaId=9390&talla=string&estadoUso=BUEN_ESTADO&modalidad=PRESTAMO&ciudad=string&estiloId=9390&page=1542&size=5605&sort=string,string"
+method: GET
+headers:
+  Accept: "*/*"
+queryParams:
+  categoriaId: "9390"
+  talla: string
+  estadoUso: BUEN_ESTADO
+  modalidad: PRESTAMO
+  ciudad: string
+  estiloId: "9390"
+  page: "1542"
+  size: "5605"
+  sort: string,string
+settings: {}
+examples: ./.resources/buscar Catalogo.resources/examples
+order: 2000

@@ -2,6 +2,12 @@
 workspace:
   id: a504ae23-9c76-490d-8e0a-e36acc5afa79
 
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
+cloudResources:
+  collections:
+    ../postman/collections/SwapCloset API: fd0c8384-266b-4469-bf50-bb3a02e103e7
+
 # All resources in the `postman/` folder are automatically registered in Local View.
 # Point to additional files outside the `postman/` folder to register them individually. Example:
 #localResources:

@@ -1,0 +1,49 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/solicitudes/enviadas"
+  method: GET
+  headers:
+    - key: Accept
+      value: "*/*"
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: "*/*"
+  body:
+    type: text
+    content: |-
+      [
+        {
+          "id": 9197,
+          "tipo": "PRESTAMO",
+          "estado": "RECHAZADA",
+          "solicitanteId": 8598,
+          "solicitanteUsername": "string",
+          "prendaSolicitadaId": 4342,
+          "prendaSolicitadaTitulo": "string",
+          "prendaOfrecidaId": 9166,
+          "prendaOfrecidaTitulo": "string",
+          "fechaInicio": "2001-06-20",
+          "fechaFin": "1976-10-20",
+          "creadaEn": "1990-09-08T02:46:07.007Z"
+        },
+        {
+          "id": 9658,
+          "tipo": "INTERCAMBIO",
+          "estado": "ACEPTADA",
+          "solicitanteId": 5673,
+          "solicitanteUsername": "string",
+          "prendaSolicitadaId": 5209,
+          "prendaSolicitadaTitulo": "string",
+          "prendaOfrecidaId": 1880,
+          "prendaOfrecidaTitulo": "string",
+          "fechaInicio": "1993-09-22",
+          "fechaFin": "2006-07-28",
+          "creadaEn": "2018-12-18T20:27:22.223Z"
+        }
+      ]
+order: 1000

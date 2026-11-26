@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{baseUrl}}/api/usuarios/afines"
+method: GET
+headers:
+  Accept: "*/*"
+settings: {}
+examples: ./.resources/buscar Afines.resources/examples
+order: 1000

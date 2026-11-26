@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{baseUrl}}/api/categorias"
+method: GET
+headers:
+  Accept: "*/*"
+settings: {}
+examples: ./.resources/listar Categorias.resources/examples
+order: 1000
