@@ -2,9 +2,9 @@ spring:
   application:
     name: swapcloset
   datasource:
-    url: jdbc:postgresql://localhost:5432/${DB_NAME:SwapCloset}
-    username: ${DB_USER:postgres}
-    password: ${DB_PASSWORD:123456}
+    url: jdbc:postgresql://localhost:5432/${DB_NAME:}
+    username: ${DB_USER:}
+    password: ${DB_PASSWORD:}
   jpa:
     hibernate:
       ddl-auto: validate
@@ -22,7 +22,7 @@ app:
   storage:
     dir: ./uploads
   jwt:
-    secret: ${JWT_SECRET:ClaveSecretaSuperSeguraParaSwapCloset2026DAM123456}
+    secret: ${JWT_SECRET:}
     expiration: 3600000
   cron:
     diario: "0 0 8 * * *"

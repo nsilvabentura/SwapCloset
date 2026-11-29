@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 
 @Service
@@ -103,6 +104,19 @@ public class SolicitudServicio {
     }
 
     @Transactional
+    public SolicitudResponse cambiarEstado(Long id, EstadoSolicitud estado) {
+        if (estado == null) {
+            throw new ReglaNegocioException("El nuevo estado es obligatorio");
+        }
+        return switch (estado) {
+            case ACEPTADA -> aceptar(id);
+            case RECHAZADA -> rechazar(id);
+            case CANCELADA -> cancelar(id);
+            case FINALIZADA -> finalizar(id);
+            default -> throw new ReglaNegocioException("Estado no válido para este cambio: " + estado);
+        };
+    }
+
     public SolicitudResponse aceptar(Long id) {
         Usuario actual = usuarioServicio.obtenerUsuarioActual();
         Solicitud s = obtenerSolicitud(id);
@@ -133,7 +147,6 @@ public class SolicitudServicio {
         return mapper.aSolicitudResponse(solicitudRepositorio.save(s));
     }
 
-    @Transactional
     public SolicitudResponse rechazar(Long id) {
         Usuario actual = usuarioServicio.obtenerUsuarioActual();
         Solicitud s = obtenerSolicitud(id);
@@ -152,7 +165,6 @@ public class SolicitudServicio {
         return mapper.aSolicitudResponse(solicitudRepositorio.save(s));
     }
 
-    @Transactional
     public SolicitudResponse cancelar(Long id) {
         Usuario actual = usuarioServicio.obtenerUsuarioActual();
         Solicitud s = obtenerSolicitud(id);
@@ -168,7 +180,6 @@ public class SolicitudServicio {
         return mapper.aSolicitudResponse(solicitudRepositorio.save(s));
     }
 
-    @Transactional
     public SolicitudResponse finalizar(Long id) {
         Usuario actual = usuarioServicio.obtenerUsuarioActual();
         Solicitud s = obtenerSolicitud(id);
@@ -200,10 +211,18 @@ public class SolicitudServicio {
     }
 
     @Transactional(readOnly = true)
-    public List<ActividadMensualProyeccion> obtenerInformeMensual() {
-        return solicitudRepositorio.informeActividadMensual(
-                LocalDateTime.now().minusMonths(6), LocalDateTime.now()
-        );
+    public List<ActividadMensualProyeccion> obtenerInformeMensual(LocalDate desde, LocalDate hasta) {
+        LocalDateTime inicio = (desde != null)
+                ? desde.atStartOfDay()
+                : LocalDateTime.now().minusMonths(6);
+        LocalDateTime fin = (hasta != null)
+                ? hasta.atTime(LocalTime.MAX)
+                : LocalDateTime.now();
+
+        if (inicio.isAfter(fin)) {
+            throw new ReglaNegocioException("La fecha 'desde' no puede ser posterior a 'hasta'");
+        }
+        return solicitudRepositorio.informeActividadMensual(inicio, fin);
     }
 
     private Solicitud obtenerSolicitud(Long id) {

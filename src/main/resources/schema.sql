@@ -121,32 +121,3 @@ leida BOOLEAN NOT NULL DEFAULT FALSE,
 creada_en TIMESTAMP NOT NULL DEFAULT NOW()
 );
 
--- DATOS DE PRUEBA (la contraseña de todos es: password)
-INSERT INTO estilos (nombre, descripcion) VALUES
-('Vintage', 'Prendas retro y de segunda mano con historia'),
-('Streetwear', 'Ropa urbana, sudaderas y zapatillas'),
-('Casual', 'Básicos cómodos para el día a día'),
-('Boho', 'Estampados fluidos y tejidos naturales'),
-('Elegante', 'Ropa formal y de eventos');
-
-INSERT INTO categorias (nombre, descripcion, icono, color) VALUES
-('Camisetas', 'Camisetas y tops', 'shirt', '#FF6B6B'),
-('Pantalones', 'Vaqueros, chinos y pantalones', 'trousers', '#4ECDC4'),
-('Chaquetas', 'Abrigos, cazadoras y blazers', 'jacket', '#45B7D1'),
-('Vestidos', 'Vestidos cortos y largos', 'dress', '#F7B731'),
-('Calzado', 'Zapatillas, botas y zapatos', 'shoe', '#A55EEA');
-
-INSERT INTO usuarios (username, email, password, nombre, apellidos, ciudad, fecha_nacimiento, biografia, talla_camiseta, talla_pantalon, talla_calzado, rol) VALUES
-('mariana', 'mariana@swapcloset.es', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG', 'Mariana', 'López', 'Sevilla', '2002-05-14', 'Amante de la moda vintage y sostenible', 'M', 38, 39, 'USUARIO'),
-('carlos', 'carlos@swapcloset.es', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG', 'Carlos', 'Ruiz', 'Sevilla', '2001-09-22', 'Coleccionista de chaquetas retro', 'L', 42, 43, 'USUARIO'),
-('admin', 'admin@swapcloset.es', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG', 'Admin', 'SwapCloset', 'Sevilla', '1998-01-10', 'Administrador de la plataforma', 'M', 40, 41, 'ADMIN');
-
-INSERT INTO usuarios_estilos (id_usuario, id_estilo) VALUES
-(1, 1), (1, 3),
-(2, 1), (2, 2),
-(3, 3);
-
-INSERT INTO prendas (titulo, descripcion, marca, talla, estado_uso, modalidad, estado_publicacion, id_propietario, id_categoria) VALUES
-('Cazadora Vaquera Oversize', 'Cazadora denim azul claro estilo años 90', 'Levi''s', 'M', 'COMO_NUEVA', 'AMBAS', 'DISPONIBLE', 1, 3),
-('Sudadera Vintage Nike', 'Sudadera gris bordada en perfecto estado', 'Nike', 'L', 'BUEN_ESTADO', 'INTERCAMBIO', 'DISPONIBLE', 2, 1),
-('Vestido Floral Verano', 'Vestido midi con estampado de flores', 'Zara', 'S', 'NUEVA_CON_ETIQUETA', 'PRESTAMO', 'DISPONIBLE', 1, 4);

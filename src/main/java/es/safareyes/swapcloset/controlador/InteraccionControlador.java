@@ -12,7 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/v1")
 @RequiredArgsConstructor
 public class InteraccionControlador {
 
@@ -40,7 +40,7 @@ public class InteraccionControlador {
         return interaccionServicio.listarNotificaciones(leida, pageable);
     }
 
-    @PatchMapping("/notificaciones/{id}/leer")
+    @PatchMapping("/notificaciones/{id}/leida")
     public ResponseEntity<Void> marcarLeida(@PathVariable Long id) {
         interaccionServicio.marcarNotificacionLeida(id);
         return ResponseEntity.noContent().build();
