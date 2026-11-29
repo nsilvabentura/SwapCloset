@@ -6,10 +6,13 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
+@Repository
 public interface SolicitudRepositorio extends JpaRepository<Solicitud, Long> {
 
     boolean existsBySolicitanteIdAndPrendaSolicitadaIdAndEstado(Long solicitanteId, Long prendaId, EstadoSolicitud estado);
@@ -23,15 +26,15 @@ public interface SolicitudRepositorio extends JpaRepository<Solicitud, Long> {
     List<Solicitud> findByTipoAndEstadoAndFechaFinBefore(TipoSolicitud tipo, EstadoSolicitud estado, LocalDate hoy);
 
     @Modifying(clearAutomatically = true)
-    @Query("UPDATE Solicitud s SET s.estado = 'RECHAZADA' WHERE s.prendaSolicitada.id = :prendaId AND s.id <> :aceptadaId AND s.estado = 'PENDIENTE'")
+    @Query("UPDATE Solicitud s SET s.estado = es.safareyes.swapcloset.entidad.EstadoSolicitud.RECHAZADA WHERE s.prendaSolicitada.id = :prendaId AND s.id <> :aceptadaId AND s.estado = es.safareyes.swapcloset.entidad.EstadoSolicitud.PENDIENTE")
     int rechazarOtrasPendientes(@Param("prendaId") Long prendaId, @Param("aceptadaId") Long aceptadaId);
 
     @Modifying(clearAutomatically = true)
-    @Query("UPDATE Solicitud s SET s.estado = 'CADUCADA' WHERE s.estado = 'PENDIENTE' AND s.creadaEn < :limite")
+    @Query("UPDATE Solicitud s SET s.estado = es.safareyes.swapcloset.entidad.EstadoSolicitud.CADUCADA WHERE s.estado = es.safareyes.swapcloset.entidad.EstadoSolicitud.PENDIENTE AND s.creadaEn < :limite")
     int caducarPendientesAntiguas(@Param("limite") LocalDateTime limite);
 
     @Modifying(clearAutomatically = true)
-    @Query("UPDATE Solicitud s SET s.estado = 'CANCELADA' WHERE s.prendaSolicitada.id = :prendaId AND s.estado = 'PENDIENTE'")
+    @Query("UPDATE Solicitud s SET s.estado = es.safareyes.swapcloset.entidad.EstadoSolicitud.CANCELADA WHERE s.prendaSolicitada.id = :prendaId AND s.estado = es.safareyes.swapcloset.entidad.EstadoSolicitud.PENDIENTE")
     int cancelarPendientesDePrenda(@Param("prendaId") Long prendaId);
 
     @Query(value = """
