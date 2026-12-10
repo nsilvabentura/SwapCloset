@@ -5,26 +5,26 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
-import java.nio.file.Paths;
 
 @Configuration
 public class ConfiguracionWeb implements WebMvcConfigurer {
 
-    @Value("${app.storage.dir:./uploads}")
-    private String directorioSubidas;
+    // Coge el valor de app.storage.dir del application.yml (./uploads)
+    @Value("${app.storage.dir}")
+    private String carpetaFotos;
 
+    // Permite que el frontend (Angular, puerto 4200) pueda llamar a la API
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/api/**")
                 .allowedOrigins("http://localhost:4200")
-                .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
-                .allowedHeaders("*");
+                .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS");
     }
 
+    // Hace que las fotos de la carpeta uploads se vean en http://localhost:8080/uploads/nombre.jpg
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        String rutaAbsoluta = Paths.get(directorioSubidas).toAbsolutePath().toUri().toString();
         registry.addResourceHandler("/uploads/**")
-                .addResourceLocations(rutaAbsoluta);
+                .addResourceLocations("file:" + carpetaFotos + "/");
     }
 }

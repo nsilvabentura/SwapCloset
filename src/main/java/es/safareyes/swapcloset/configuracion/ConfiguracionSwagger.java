@@ -12,14 +12,24 @@ import org.springframework.context.annotation.Configuration;
 public class ConfiguracionSwagger {
 
     @Bean
-    public OpenAPI openAPI() {
+    public OpenAPI configurarSwagger() {
+
+        // 1. Título y descripción que salen arriba en la página de Swagger
+        Info informacion = new Info()
+                .title("SwapCloset API")
+                .version("1.0")
+                .description("API para intercambiar y prestar ropa");
+
+        // 2. Le decimos a Swagger que usamos tokens JWT (así sale el botón "Authorize")
+        SecurityScheme tokenJwt = new SecurityScheme()
+                .type(SecurityScheme.Type.HTTP)
+                .scheme("bearer")
+                .bearerFormat("JWT");
+
+        // 3. Juntamos todo
         return new OpenAPI()
-                .info(new Info().title("SwapCloset API").version("1.0").description("API de intercambio y préstamo de ropa"))
-                .addSecurityItem(new SecurityRequirement().addList("BearerAuth"))
-                .components(new Components().addSecuritySchemes("BearerAuth",
-                        new SecurityScheme()
-                                .type(SecurityScheme.Type.HTTP)
-                                .scheme("bearer")
-                                .bearerFormat("JWT")));
+                .info(informacion)
+                .components(new Components().addSecuritySchemes("tokenJwt", tokenJwt))
+                .addSecurityItem(new SecurityRequirement().addList("tokenJwt"));
     }
 }
