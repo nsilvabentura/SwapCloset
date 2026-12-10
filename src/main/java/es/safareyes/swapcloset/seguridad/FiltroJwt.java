@@ -8,8 +8,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+
 import java.io.IOException;
 
 @Component
@@ -25,13 +27,18 @@ public class FiltroJwt extends OncePerRequestFilter {
 
         String cabecera = request.getHeader("Authorization");
 
-        if (cabecera != null && cabecera.startsWith("Bearer ")) {
-            String token = cabecera.substring(7);
-            if (jwtUtil.esValido(token) && SecurityContextHolder.getContext().getAuthentication() == null) {
-                String username = jwtUtil.extraerUsername(token);
-                UserDetails userDetails = usuarioDetailsService.loadUserByUsername(username);
-                var auth = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-                SecurityContextHolder.getContext().setAuthentication(auth);
+        if (cabecera != null && cabecera.startsWith("Bearer ") && jwtUtil.esValido(cabecera.substring(7))) {
+            try {
+                String username = jwtUtil.extraerUsername(cabecera.substring(7));
+                UserDetails usuario = usuarioDetailsService.loadUserByUsername(username);
+
+                // Un usuario desactivado no entra aunque tenga un token válido
+                if (usuario.isEnabled()) {
+                    var auth = new UsernamePasswordAuthenticationToken(usuario, null, usuario.getAuthorities());
+                    SecurityContextHolder.getContext().setAuthentication(auth);
+                }
+            } catch (UsernameNotFoundException e) {
+                // El usuario del token ya no existe: seguimos sin autenticar (acabará en 401)
             }
         }
         chain.doFilter(request, response);

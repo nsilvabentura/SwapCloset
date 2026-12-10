@@ -1,48 +1,81 @@
 package es.safareyes.swapcloset.excepcion;
 
-import es.safareyes.swapcloset.dto.ErrorResponse;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import java.time.LocalDateTime;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
+
+@Slf4j
 @RestControllerAdvice
-public class ManejadorGlobalExcepciones {
+public class ManejadorGlobalExcepciones extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(RecursoNoEncontradoException.class)
-    public ResponseEntity<ErrorResponse> manejarNoEncontrado(RecursoNoEncontradoException ex) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(new ErrorResponse(404, ex.getMessage(), LocalDateTime.now()));
+    public ProblemDetail noEncontrado(RecursoNoEncontradoException ex) {
+        return problema(HttpStatus.NOT_FOUND, "Recurso no encontrado", ex.getMessage());
     }
 
     @ExceptionHandler(ReglaNegocioException.class)
-    public ResponseEntity<ErrorResponse> manejarReglaNegocio(ReglaNegocioException ex) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(new ErrorResponse(400, ex.getMessage(), LocalDateTime.now()));
+    public ProblemDetail reglaNegocio(ReglaNegocioException ex) {
+        return problema(HttpStatus.UNPROCESSABLE_ENTITY, "Regla de negocio incumplida", ex.getMessage());
+    }
+
+    @ExceptionHandler(ConflictoException.class)
+    public ProblemDetail conflicto(ConflictoException ex) {
+        return problema(HttpStatus.CONFLICT, "Conflicto", ex.getMessage());
+    }
+
+    @ExceptionHandler(FicheroNoValidoException.class)
+    public ProblemDetail ficheroNoValido(FicheroNoValidoException ex) {
+        return problema(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Fichero no permitido", ex.getMessage());
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ProblemDetail noAutenticado(AuthenticationException ex) {
+        return problema(HttpStatus.UNAUTHORIZED, "No autenticado", "Usuario o contraseña incorrectos");
     }
 
     @ExceptionHandler({AccesoDenegadoException.class, AccessDeniedException.class})
-    public ResponseEntity<ErrorResponse> manejarAccesoDenegado(Exception ex) {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                .body(new ErrorResponse(403, ex.getMessage(), LocalDateTime.now()));
+    public ProblemDetail accesoDenegado(Exception ex) {
+        return problema(HttpStatus.FORBIDDEN, "Acceso denegado", ex.getMessage());
     }
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ErrorResponse> manejarValidacion(MethodArgumentNotValidException ex) {
-        String error = ex.getBindingResult().getFieldErrors().stream()
-                .findFirst()
-                .map(f -> f.getField() + ": " + f.getDefaultMessage())
-                .orElse("Datos no válidos");
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(new ErrorResponse(400, error, LocalDateTime.now()));
+    // Errores de @Valid: devuelve la lista de campos que están mal
+    @Override
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(
+            MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+
+        Map<String, String> errores = new HashMap<>();
+        ex.getBindingResult().getFieldErrors()
+                .forEach(error -> errores.put(error.getField(), error.getDefaultMessage()));
+
+        ProblemDetail problema = problema(HttpStatus.BAD_REQUEST, "Datos no válidos", "Revisa los campos con errores");
+        problema.setProperty("errores", errores);
+        return ResponseEntity.badRequest().body(problema);
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ErrorResponse> manejarGeneral(Exception ex) {
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(new ErrorResponse(500, "Error interno: " + ex.getMessage(), LocalDateTime.now()));
+    public ProblemDetail errorInesperado(Exception ex) {
+        log.error("Error inesperado", ex);
+        return problema(HttpStatus.INTERNAL_SERVER_ERROR, "Error interno", "Ha ocurrido un error inesperado");
+    }
+
+    private ProblemDetail problema(HttpStatus estado, String titulo, String detalle) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(estado, detalle);
+        problema.setTitle(titulo);
+        problema.setProperty("timestamp", LocalDateTime.now());
+        return problema;
     }
 }
