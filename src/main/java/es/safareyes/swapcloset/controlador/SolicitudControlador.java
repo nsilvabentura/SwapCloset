@@ -29,7 +29,7 @@ public class SolicitudControlador {
 
     // POST /api/v1/solicitudes -> pedir una prenda en intercambio o préstamo (201)
     @PostMapping
-    @PreAuthorize("hasAnyRole('USUARIO', 'ADMIN')")
+    @PreAuthorize("hasAnyAuthority('USUARIO', 'ADMIN')")
     public ResponseEntity<SolicitudResponse> crear(@Valid @RequestBody SolicitudRequest datos) {
         SolicitudResponse solicitud = solicitudServicio.crear(datos);
         URI ubicacion = URI.create("/api/v1/solicitudes/" + solicitud.id());

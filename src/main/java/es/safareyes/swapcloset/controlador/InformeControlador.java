@@ -1,32 +1,101 @@
 package es.safareyes.swapcloset.controlador;
 
-import es.safareyes.swapcloset.dto.ActividadMensualProyeccion;
-import es.safareyes.swapcloset.servicio.SolicitudServicio;
+import es.safareyes.swapcloset.dto.FotoResponse;
+import es.safareyes.swapcloset.dto.PrendaRequest;
+import es.safareyes.swapcloset.dto.PrendaResponse;
+import es.safareyes.swapcloset.entidad.EstadoUso;
+import es.safareyes.swapcloset.entidad.Modalidad;
+import es.safareyes.swapcloset.servicio.PrendaServicio;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
-import java.time.LocalDate;
-import java.util.List;
+import java.net.URI;
 
 @RestController
-@RequestMapping("/api/v1/informes")
+@RequestMapping("/api/v1/prendas")
 @RequiredArgsConstructor
-public class InformeControlador {
+public class PrendaControlador {
 
-    private final SolicitudServicio solicitudServicio;
+    private final PrendaServicio prendaServicio;
 
-    // GET /api/v1/informes/actividad?desde=2026-01-01&hasta=2026-12-31
-    @GetMapping("/actividad")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MODERADOR')")
-    public List<ActividadMensualProyeccion> verActividad(
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta) {
+    // GET /api/v1/prendas?categoriaId=1&talla=M&ciudad=Sevilla&page=0
+    // Todos los filtros son opcionales. Salen primero las más nuevas.
+    @GetMapping
+    public Page<PrendaResponse> buscarCatalogo(
+            @RequestParam(required = false) Long categoriaId,
+            @RequestParam(required = false) String talla,
+            @RequestParam(required = false) EstadoUso estadoUso,
+            @RequestParam(required = false) Modalidad modalidad,
+            @RequestParam(required = false) String ciudad,
+            @RequestParam(required = false) Long estiloId,
+            @PageableDefault(size = 10, sort = "creadoEn", direction = Sort.Direction.DESC) Pageable paginacion) {
 
-        return solicitudServicio.obtenerInformeMensual(desde, hasta);
+        return prendaServicio.buscarCatalogo(categoriaId, talla, estadoUso, modalidad, ciudad, estiloId, paginacion);
+    }
+
+    // GET /api/v1/prendas/4 -> detalle con fotos y dueña
+    @GetMapping("/{id}")
+    public PrendaResponse verDetalle(@PathVariable Long id) {
+        return prendaServicio.obtenerDetalle(id);
+    }
+
+    // POST /api/v1/prendas -> publicar una prenda nueva (se crea en BORRADOR)
+    @PostMapping
+    @PreAuthorize("hasAnyAuthority('USUARIO', 'ADMIN')")
+    public ResponseEntity<PrendaResponse> crear(@Valid @RequestBody PrendaRequest datos) {
+        PrendaResponse prenda = prendaServicio.crear(datos);
+        URI ubicacion = URI.create("/api/v1/prendas/" + prenda.id());
+        return ResponseEntity.created(ubicacion).body(prenda);
+    }
+
+    // PUT /api/v1/prendas/4 -> modificar mi prenda
+    @PutMapping("/{id}")
+    public PrendaResponse actualizar(@PathVariable Long id, @Valid @RequestBody PrendaRequest datos) {
+        return prendaServicio.actualizar(id, datos);
+    }
+
+    // PATCH /api/v1/prendas/4/publicar -> pasar de BORRADOR a DISPONIBLE (necesita al menos 1 foto)
+    @PatchMapping("/{id}/publicar")
+    public PrendaResponse publicar(@PathVariable Long id) {
+        return prendaServicio.publicar(id);
+    }
+
+    // DELETE /api/v1/prendas/4 -> retirar la prenda (baja lógica, no se borra de la BD)
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> retirar(@PathVariable Long id) {
+        prendaServicio.retirar(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    // POST /api/v1/prendas/4/fotos -> subir una foto (en Postman: Body > form-data > archivo)
+    @PostMapping("/{id}/fotos")
+    public ResponseEntity<FotoResponse> subirFoto(@PathVariable Long id, @RequestParam("archivo") MultipartFile archivo) {
+        FotoResponse foto = prendaServicio.subirFoto(id, archivo);
+        URI ubicacion = URI.create(foto.url());
+        return ResponseEntity.created(ubicacion).body(foto);
+    }
+
+    // DELETE /api/v1/prendas/4/fotos/9 -> borrar una foto de mi prenda
+    @DeleteMapping("/{id}/fotos/{fotoId}")
+    public ResponseEntity<Void> eliminarFoto(@PathVariable Long id, @PathVariable Long fotoId) {
+        prendaServicio.eliminarFoto(id, fotoId);
+        return ResponseEntity.noContent().build();
     }
 }

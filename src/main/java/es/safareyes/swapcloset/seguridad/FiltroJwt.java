@@ -8,7 +8,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -25,22 +24,32 @@ public class FiltroJwt extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
 
+        // 1. Leemos la cabecera "Authorization" de la petición
         String cabecera = request.getHeader("Authorization");
 
-        if (cabecera != null && cabecera.startsWith("Bearer ") && jwtUtil.esValido(cabecera.substring(7))) {
-            try {
-                String username = jwtUtil.extraerUsername(cabecera.substring(7));
-                UserDetails usuario = usuarioDetailsService.loadUserByUsername(username);
+        // 2. Si no trae token, la dejamos pasar tal cual (Spring decidirá si la ruta es pública o no)
+        if (cabecera == null || !cabecera.startsWith("Bearer ")) {
+            chain.doFilter(request, response);
+            return;
+        }
 
-                // Un usuario desactivado no entra aunque tenga un token válido
-                if (usuario.isEnabled()) {
-                    var auth = new UsernamePasswordAuthenticationToken(usuario, null, usuario.getAuthorities());
-                    SecurityContextHolder.getContext().setAuthentication(auth);
-                }
-            } catch (UsernameNotFoundException e) {
-                // El usuario del token ya no existe: seguimos sin autenticar (acabará en 401)
+        // 3. Quitamos el "Bearer " del principio y nos quedamos solo con el token
+        String token = cabecera.replace("Bearer ", "");
+
+        // 4. Si el token es bueno, buscamos al usuario y lo marcamos como logueado
+        if (jwtUtil.esValido(token)) {
+            String username = jwtUtil.extraerUsername(token);
+            UserDetails usuario = usuarioDetailsService.loadUserByUsername(username);
+
+            // Si un moderador lo ha desactivado, no le dejamos entrar
+            if (usuario.isEnabled()) {
+                UsernamePasswordAuthenticationToken autenticacion =
+                        new UsernamePasswordAuthenticationToken(usuario, null, usuario.getAuthorities());
+                SecurityContextHolder.getContext().setAuthentication(autenticacion);
             }
         }
+
+        // 5. Seguimos con la petición
         chain.doFilter(request, response);
     }
 }

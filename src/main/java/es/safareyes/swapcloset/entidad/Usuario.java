@@ -1,17 +1,26 @@
-// Usuario.java
 package es.safareyes.swapcloset.entidad;
 
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @Entity
 @Table(name = "usuarios")
-@Getter @Setter @NoArgsConstructor @AllArgsConstructor
-public class Usuario {
+@Getter
+@Setter
+@NoArgsConstructor
+public class Usuario implements UserDetails {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -54,6 +63,7 @@ public class Usuario {
     @Column(nullable = false, length = 20)
     private Rol rol = Rol.USUARIO;
 
+    // Borrado lógico: si un moderador lo desactiva, se queda en la BD pero no puede entrar
     @Column(nullable = false)
     private Boolean activo = true;
 
@@ -63,6 +73,7 @@ public class Usuario {
     @Column(name = "actualizado_en", nullable = false)
     private LocalDateTime actualizadoEn;
 
+    // Relación N:M con estilos (tabla intermedia usuarios_estilos)
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "usuarios_estilos",
@@ -71,6 +82,7 @@ public class Usuario {
     )
     private Set<Estilo> estilos = new HashSet<>();
 
+    // Auditoría: se rellenan solas al guardar y al actualizar
     @PrePersist
     public void alCrear() {
         this.creadoEn = LocalDateTime.now();
@@ -80,5 +92,19 @@ public class Usuario {
     @PreUpdate
     public void alActualizar() {
         this.actualizadoEn = LocalDateTime.now();
+    }
+
+    // ---------- Métodos que necesita Spring Security (UserDetails) ----------
+
+    // Los permisos del usuario: su rol (ADMIN, MODERADOR o USUARIO)
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return List.of(new SimpleGrantedAuthority(rol.name()));
+    }
+
+    // Si está desactivado, Spring Security no le deja entrar
+    @Override
+    public boolean isEnabled() {
+        return activo;
     }
 }

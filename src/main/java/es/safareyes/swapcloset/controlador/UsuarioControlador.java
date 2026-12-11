@@ -37,6 +37,13 @@ public class UsuarioControlador {
         return usuarioServicio.actualizarMiPerfil(datos);
     }
 
+    // GET /api/v1/usuarios/me/prendas-disponibles -> mis prendas que puedo ofrecer en un intercambio
+    // (para el desplegable del Angular)
+    @GetMapping("/me/prendas-disponibles")
+    public List<PrendaTarjetaProyeccion> verMisPrendasDisponibles() {
+        return usuarioServicio.listarMisPrendasDisponibles();
+    }
+
     // GET /api/v1/usuarios/afines -> personas con estilos parecidos a los míos
     @GetMapping("/afines")
     public List<UsuarioResponse> buscarAfines() {
@@ -57,7 +64,7 @@ public class UsuarioControlador {
 
     // PATCH /api/v1/usuarios/3/desactivar -> bloquear a alguien (solo ADMIN o MODERADOR)
     @PatchMapping("/{id}/desactivar")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MODERADOR')")
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'MODERADOR')")
     public ResponseEntity<Void> desactivar(@PathVariable Long id) {
         usuarioServicio.desactivarUsuario(id);
         return ResponseEntity.noContent().build();

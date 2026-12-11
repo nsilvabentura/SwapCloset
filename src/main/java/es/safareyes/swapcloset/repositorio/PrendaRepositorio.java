@@ -1,45 +1,26 @@
 package es.safareyes.swapcloset.repositorio;
 
 import es.safareyes.swapcloset.dto.PrendaTarjetaProyeccion;
-import es.safareyes.swapcloset.entidad.*;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import es.safareyes.swapcloset.entidad.EstadoPublicacion;
+import es.safareyes.swapcloset.entidad.Prenda;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface PrendaRepositorio extends JpaRepository<Prenda, Long> {
+public interface PrendaRepositorio extends JpaRepository<Prenda, Long>, JpaSpecificationExecutor<Prenda> {
 
+    // Q8 (evitar N+1): trae la prenda con sus fotos, su dueña y su categoría en UNA sola consulta
     @EntityGraph(attributePaths = {"fotos", "propietario", "categoria"})
     Optional<Prenda> findConDetalleById(Long id);
 
+    // Q1 + Q5 (proyección por interfaz): el "armario" de una persona, sin las prendas en ese estado (RETIRADA)
     List<PrendaTarjetaProyeccion> findByPropietarioIdAndEstadoPublicacionNot(Long propietarioId, EstadoPublicacion estado);
 
-    @Query("""
-        SELECT DISTINCT p FROM Prenda p
-        LEFT JOIN p.propietario u
-        LEFT JOIN u.estilos e
-        WHERE p.estadoPublicacion = es.safareyes.swapcloset.entidad.EstadoPublicacion.DISPONIBLE
-          AND (:categoriaId IS NULL OR p.categoria.id = :categoriaId)
-          AND (:talla = '' OR UPPER(p.talla) = UPPER(:talla))
-          AND (:estadoUso IS NULL OR p.estadoUso = :estadoUso)
-          AND (:modalidad IS NULL OR p.modalidad = :modalidad)
-          AND (:ciudad = '' OR LOWER(u.ciudad) = LOWER(:ciudad))
-          AND (:estiloId IS NULL OR e.id = :estiloId)
-        """)
-    Page<Prenda> buscarCatalogo(
-            @Param("categoriaId") Long categoriaId,
-            @Param("talla") String talla,
-            @Param("estadoUso") EstadoUso estadoUso,
-            @Param("modalidad") Modalidad modalidad,
-            @Param("ciudad") String ciudad,
-            @Param("estiloId") Long estiloId,
-            Pageable pageable
-    );
+    // Q1 + Q5: mis prendas en un estado concreto (para el desplegable de "qué ofrezco" en un intercambio: DISPONIBLE)
+    List<PrendaTarjetaProyeccion> findByPropietarioIdAndEstadoPublicacion(Long propietarioId, EstadoPublicacion estado);
 }

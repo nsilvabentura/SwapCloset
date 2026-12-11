@@ -2,6 +2,7 @@ package es.safareyes.swapcloset.servicio;
 
 import es.safareyes.swapcloset.dto.CategoriaResumenDTO;
 import es.safareyes.swapcloset.dto.EstiloDTO;
+import es.safareyes.swapcloset.entidad.EstadoPublicacion;
 import es.safareyes.swapcloset.entidad.Estilo;
 import es.safareyes.swapcloset.mapper.SwapMapper;
 import es.safareyes.swapcloset.repositorio.CategoriaRepositorio;
@@ -21,10 +22,10 @@ public class CatalogoServicio {
     private final EstiloRepositorio estiloRepositorio;
     private final SwapMapper mapper;
 
-    // Categorías con el número de prendas disponibles (la consulta ya devuelve el DTO hecho)
+    // Categorías con su icono, su color y cuántas prendas DISPONIBLES tiene cada una
     @Transactional(readOnly = true)
     public List<CategoriaResumenDTO> listarCategorias() {
-        return categoriaRepositorio.listarConContador();
+        return categoriaRepositorio.listarConContador(EstadoPublicacion.DISPONIBLE);
     }
 
     // Todos los estilos, convertidos de entidad a DTO

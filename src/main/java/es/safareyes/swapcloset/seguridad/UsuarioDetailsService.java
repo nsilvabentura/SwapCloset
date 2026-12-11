@@ -1,30 +1,24 @@
 package es.safareyes.swapcloset.seguridad;
 
-import es.safareyes.swapcloset.entidad.Usuario;
 import es.safareyes.swapcloset.repositorio.UsuarioRepositorio;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.*;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
-import java.util.List;
 
+// Le dice a Spring Security CÓMO buscar a un usuario en NUESTRA base de datos
 @Service
 @RequiredArgsConstructor
 public class UsuarioDetailsService implements UserDetailsService {
 
     private final UsuarioRepositorio usuarioRepositorio;
 
+    // Spring Security llama a este método cuando necesita un usuario (en el filtro JWT)
+    // Como nuestra clase Usuario implementa UserDetails, la devolvemos tal cual
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        Usuario usuario = usuarioRepositorio.findByUsername(username)
-                .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado: " + username));
-
-        return new User(
-                usuario.getUsername(),
-                usuario.getPassword(),
-                usuario.getActivo(),
-                true, true, true,
-                List.of(new SimpleGrantedAuthority("ROLE_" + usuario.getRol().name()))
-        );
+        return usuarioRepositorio.findByUsername(username)
+                .orElseThrow(() -> new UsernameNotFoundException("No existe el usuario " + username));
     }
 }
