@@ -65,8 +65,8 @@ public class ManejadorGlobalExcepciones {
     // 413 - La foto pesa más de 5 MB
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ProblemDetail manejarFicheroGrande(MaxUploadSizeExceededException ex) {
-        return crearError(HttpStatus.CONTENT_TOO_LARGE, "Fichero demasiado grande", "El tamaño máximo es 5 MB");
-    }
+        return crearError(HttpStatus.PAYLOAD_TOO_LARGE, "Fichero demasiado grande", "El tamaño máximo es 5 MB");
+        }
 
     // 415 - El fichero no es una imagen permitida
     @ExceptionHandler(FicheroNoValidoException.class)

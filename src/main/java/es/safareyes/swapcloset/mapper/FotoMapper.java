@@ -11,7 +11,7 @@ import java.util.List;
 public interface FotoMapper {
 
     // Una foto -> su DTO. La url se monta con el nombre del fichero guardado en disco
-    @Mapping(target = "url", expression = "java(\"/uploads/\" + foto.getClaveDisco())")
+    @Mapping(target = "url", expression = "java(\"/api/v1/fotos/\" + foto.getId())")
     FotoResponse aFotoResponse(FotoPrenda foto);
 
     // Lista de fotos -> lista de DTOs (MapStruct usa el método de arriba para cada foto)

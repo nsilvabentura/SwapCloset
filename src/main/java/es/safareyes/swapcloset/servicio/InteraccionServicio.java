@@ -1,16 +1,34 @@
 package es.safareyes.swapcloset.servicio;
 
-import es.safareyes.swapcloset.dto.*;
-import es.safareyes.swapcloset.entidad.*;
-import es.safareyes.swapcloset.excepcion.*;
+import es.safareyes.swapcloset.dto.MensajeRequest;
+import es.safareyes.swapcloset.dto.MensajeResponse;
+import es.safareyes.swapcloset.dto.NotificacionResponse;
+import es.safareyes.swapcloset.dto.ValoracionRequest;
+import es.safareyes.swapcloset.dto.ValoracionResponse;
+import es.safareyes.swapcloset.entidad.EstadoSolicitud;
+import es.safareyes.swapcloset.entidad.Mensaje;
+import es.safareyes.swapcloset.entidad.Notificacion;
+import es.safareyes.swapcloset.entidad.Solicitud;
+import es.safareyes.swapcloset.entidad.TipoNotificacion;
+import es.safareyes.swapcloset.entidad.Usuario;
+import es.safareyes.swapcloset.entidad.Valoracion;
+import es.safareyes.swapcloset.excepcion.AccesoDenegadoException;
+import es.safareyes.swapcloset.excepcion.ConflictoException;
+import es.safareyes.swapcloset.excepcion.RecursoNoEncontradoException;
+import es.safareyes.swapcloset.excepcion.ReglaNegocioException;
 import es.safareyes.swapcloset.mapper.SwapMapper;
-import es.safareyes.swapcloset.repositorio.*;
+import es.safareyes.swapcloset.repositorio.MensajeRepositorio;
+import es.safareyes.swapcloset.repositorio.NotificacionRepositorio;
+import es.safareyes.swapcloset.repositorio.SolicitudRepositorio;
+import es.safareyes.swapcloset.repositorio.ValoracionRepositorio;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class InteraccionServicio {
@@ -20,111 +38,136 @@ public class InteraccionServicio {
     private final ValoracionRepositorio valoracionRepositorio;
     private final NotificacionRepositorio notificacionRepositorio;
     private final UsuarioServicio usuarioServicio;
+    private final NotificacionServicio notificacionServicio;
     private final SwapMapper mapper;
 
+    // =====================================================================
+    // CHAT (RN-08)
+    // =====================================================================
+
     @Transactional(readOnly = true)
-    public Page<MensajeResponse> listarMensajes(Long solicitudId, Pageable pageable) {
-        Usuario actual = usuarioServicio.obtenerUsuarioActual();
-        Solicitud s = obtenerYValidarParticipante(solicitudId, actual);
-        return mensajeRepositorio.findBySolicitudIdOrderByEnviadoEnAsc(s.getId(), pageable)
-                .map(mapper::aMensajeResponse);
+    public Page<MensajeResponse> listarMensajes(Long solicitudId, Pageable paginacion) {
+        Usuario yo = usuarioServicio.obtenerUsuarioActual();
+        Solicitud solicitud = obtenerSolicitudDondeParticipo(solicitudId, yo);
+
+        Page<Mensaje> mensajes = mensajeRepositorio.findBySolicitudIdOrderByEnviadoEnAsc(solicitud.getId(), paginacion);
+        return mensajes.map(mapper::aMensajeResponse);
     }
 
     @Transactional
-    public MensajeResponse enviarMensaje(Long solicitudId, MensajeRequest req) {
-        Usuario actual = usuarioServicio.obtenerUsuarioActual();
-        Solicitud s = obtenerYValidarParticipante(solicitudId, actual);
+    public MensajeResponse enviarMensaje(Long solicitudId, MensajeRequest datos) {
+        Usuario yo = usuarioServicio.obtenerUsuarioActual();
+        Solicitud solicitud = obtenerSolicitudDondeParticipo(solicitudId, yo);
 
-        Mensaje m = new Mensaje();
-        m.setContenido(req.contenido());
-        m.setSolicitud(s);
-        m.setAutor(actual);
-        Mensaje guardado = mensajeRepositorio.save(m);
+        // RN-08: en solicitudes rechazadas, canceladas o caducadas ya no se puede escribir
+        EstadoSolicitud estado = solicitud.getEstado();
+        if (estado == EstadoSolicitud.RECHAZADA || estado == EstadoSolicitud.CANCELADA
+                || estado == EstadoSolicitud.CADUCADA) {
+            throw new ReglaNegocioException("No se puede escribir en una solicitud " + estado);
+        }
 
-        Usuario otro = s.getSolicitante().getId().equals(actual.getId())
-                ? s.getPrendaSolicitada().getPropietario()
-                : s.getSolicitante();
+        Mensaje mensaje = new Mensaje();
+        mensaje.setContenido(datos.contenido());
+        mensaje.setSolicitud(solicitud);
+        mensaje.setAutor(yo);
+        Mensaje guardado = mensajeRepositorio.save(mensaje);
 
-        crearNotificacion(otro, TipoNotificacion.NUEVO_MENSAJE,
-                actual.getUsername() + " te ha escrito en la solicitud #" + s.getId(),
-                "SOLICITUD", s.getId());
+        notificacionServicio.crear(otraPersona(solicitud, yo), TipoNotificacion.NUEVO_MENSAJE,
+                yo.getUsername() + " te ha escrito en la solicitud #" + solicitud.getId(),
+                "SOLICITUD", solicitud.getId());
 
         return mapper.aMensajeResponse(guardado);
     }
 
+    // =====================================================================
+    // VALORACIONES (RN-09)
+    // =====================================================================
+
     @Transactional
-    public ValoracionResponse valorar(Long solicitudId, ValoracionRequest req) {
-        Usuario actual = usuarioServicio.obtenerUsuarioActual();
-        Solicitud s = obtenerYValidarParticipante(solicitudId, actual);
+    public ValoracionResponse valorar(Long solicitudId, ValoracionRequest datos) {
+        Usuario yo = usuarioServicio.obtenerUsuarioActual();
+        Solicitud solicitud = obtenerSolicitudDondeParticipo(solicitudId, yo);
 
-        if (s.getEstado() != EstadoSolicitud.FINALIZADA) {
-            throw new ReglaNegocioException("Solo puedes valorar cuando la solicitud esté finalizada");
+        // RN-09: solo cuando ha terminado
+        if (solicitud.getEstado() != EstadoSolicitud.FINALIZADA) {
+            throw new ReglaNegocioException("Solo puedes valorar cuando la solicitud está finalizada");
         }
-        if (valoracionRepositorio.existsBySolicitudIdAndEvaluadorId(solicitudId, actual.getId())) {
-            throw new ReglaNegocioException("Ya has valorado esta solicitud");
+        // RN-09: una valoración por persona y solicitud
+        if (valoracionRepositorio.existsBySolicitudIdAndEvaluadorId(solicitudId, yo.getId())) {
+            throw new ConflictoException("Ya has valorado esta solicitud");
         }
 
-        Usuario evaluado = s.getSolicitante().getId().equals(actual.getId())
-                ? s.getPrendaSolicitada().getPropietario()
-                : s.getSolicitante();
+        Usuario valorado = otraPersona(solicitud, yo);
 
-        Valoracion v = new Valoracion();
-        v.setPuntuacion(req.puntuacion());
-        v.setComentario(req.comentario());
-        v.setSolicitud(s);
-        v.setEvaluador(actual);
-        v.setEvaluado(evaluado);
-        Valoracion guardada = valoracionRepositorio.save(v);
+        Valoracion valoracion = new Valoracion();
+        valoracion.setPuntuacion(datos.puntuacion());
+        valoracion.setComentario(datos.comentario());
+        valoracion.setSolicitud(solicitud);
+        valoracion.setEvaluador(yo);
+        valoracion.setEvaluado(valorado);
+        Valoracion guardada = valoracionRepositorio.save(valoracion);
 
-        crearNotificacion(evaluado, TipoNotificacion.NUEVA_VALORACION,
-                actual.getUsername() + " te ha valorado con " + req.puntuacion() + " estrellas",
+        notificacionServicio.crear(valorado, TipoNotificacion.NUEVA_VALORACION,
+                yo.getUsername() + " te ha valorado con " + datos.puntuacion() + " estrellas",
                 "VALORACION", guardada.getId());
 
+        log.info("{} ha valorado a {} con {} estrellas", yo.getUsername(), valorado.getUsername(), datos.puntuacion());
         return mapper.aValoracionResponse(guardada);
     }
 
-    @Transactional(readOnly = true)
-    public Page<NotificacionResponse> listarNotificaciones(Boolean leida, Pageable pageable) {
-        Usuario actual = usuarioServicio.obtenerUsuarioActual();
-        Page<Notificacion> pagina = (leida == null)
-                ? notificacionRepositorio.findByDestinatarioIdOrderByCreadaEnDesc(actual.getId(), pageable)
-                : notificacionRepositorio.findByDestinatarioIdAndLeidaOrderByCreadaEnDesc(actual.getId(), leida, pageable);
+    // =====================================================================
+    // NOTIFICACIONES (cada persona solo ve las suyas)
+    // =====================================================================
 
-        return pagina.map(mapper::aNotificacionResponse);
+    @Transactional(readOnly = true)
+    public Page<NotificacionResponse> listarNotificaciones(Boolean leida, Pageable paginacion) {
+        Usuario yo = usuarioServicio.obtenerUsuarioActual();
+
+        Page<Notificacion> notificaciones;
+        if (leida == null) {
+            notificaciones = notificacionRepositorio.findByDestinatarioIdOrderByCreadaEnDesc(yo.getId(), paginacion);
+        } else {
+            notificaciones = notificacionRepositorio.findByDestinatarioIdAndLeidaOrderByCreadaEnDesc(yo.getId(), leida, paginacion);
+        }
+        return notificaciones.map(mapper::aNotificacionResponse);
     }
 
     @Transactional
     public void marcarNotificacionLeida(Long id) {
-        Usuario actual = usuarioServicio.obtenerUsuarioActual();
-        Notificacion n = notificacionRepositorio.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Notificación no encontrada"));
+        Usuario yo = usuarioServicio.obtenerUsuarioActual();
+        Notificacion notificacion = notificacionRepositorio.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("No existe la notificación con id " + id));
 
-        if (!n.getDestinatario().getId().equals(actual.getId())) {
-            throw new AccesoDenegadoException("No puedes modificar esta notificación");
+        // Regla de propiedad: solo puedo marcar las mías
+        if (!notificacion.getDestinatario().getId().equals(yo.getId())) {
+            throw new AccesoDenegadoException("Esta notificación no es tuya");
         }
-        n.setLeida(true);
-        notificacionRepositorio.save(n);
+        notificacion.setLeida(true);
+        notificacionRepositorio.save(notificacion);
     }
 
-    private Solicitud obtenerYValidarParticipante(Long solicitudId, Usuario actual) {
-        Solicitud s = solicitudRepositorio.findById(solicitudId)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Solicitud no encontrada"));
+    // =====================================================================
+    // MÉTODOS DE AYUDA
+    // =====================================================================
 
-        boolean participa = s.getSolicitante().getId().equals(actual.getId())
-                || s.getPrendaSolicitada().getPropietario().getId().equals(actual.getId());
-        if (!participa) {
-            throw new AccesoDenegadoException("No tienes acceso a esta solicitud");
+    // RN-08: solo las dos personas de la solicitud pueden ver el chat, escribir y valorar (si no, 403)
+    private Solicitud obtenerSolicitudDondeParticipo(Long solicitudId, Usuario yo) {
+        Solicitud solicitud = solicitudRepositorio.findById(solicitudId)
+                .orElseThrow(() -> new RecursoNoEncontradoException("No existe la solicitud con id " + solicitudId));
+
+        boolean soySolicitante = solicitud.getSolicitante().getId().equals(yo.getId());
+        boolean soyDuena = solicitud.getPrendaSolicitada().getPropietario().getId().equals(yo.getId());
+        if (!soySolicitante && !soyDuena) {
+            throw new AccesoDenegadoException("No participas en esta solicitud");
         }
-        return s;
+        return solicitud;
     }
 
-    private void crearNotificacion(Usuario destino, TipoNotificacion tipo, String msg, String recurso, Long recursoId) {
-        Notificacion n = new Notificacion();
-        n.setDestinatario(destino);
-        n.setTipo(tipo);
-        n.setMensaje(msg);
-        n.setRecurso(recurso);
-        n.setRecursoId(recursoId);
-        notificacionRepositorio.save(n);
+    // Si yo soy quien pidió, la otra persona es la dueña de la prenda; y al revés
+    private Usuario otraPersona(Solicitud solicitud, Usuario yo) {
+        if (solicitud.getSolicitante().getId().equals(yo.getId())) {
+            return solicitud.getPrendaSolicitada().getPropietario();
+        }
+        return solicitud.getSolicitante();
     }
 }
