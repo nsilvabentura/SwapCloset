@@ -1,15 +1,25 @@
 spring:
   application:
     name: swapcloset
+
+  # Base de datos: el PostgreSQL de Docker (compose.yaml), en el puerto 5433
   datasource:
-    url: jdbc:postgresql://localhost:5432/${DB_NAME:}
-    username: ${DB_USER:}
-    password: ${DB_PASSWORD:}
+    url: jdbc:postgresql://localhost:5433/swapcloset
+    username: ${DB_USER:swapcloset}
+    password: ${DB_PASSWORD:swapcloset}
+
+  # Ejecutar schema.sql y data.sql cada vez que arranca la app
+  sql:
+    init:
+      mode: always
+
   jpa:
     hibernate:
       ddl-auto: validate
     show-sql: true
     open-in-view: false
+
+  # Fotos: 5 MB como máximo
   servlet:
     multipart:
       max-file-size: 5MB
@@ -26,5 +36,3 @@ app:
     expiration: 3600000
   cron:
     diario: "0 0 8 * * *"
-
-

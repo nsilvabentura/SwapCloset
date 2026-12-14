@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: swapcloset-db
+    environment:
+      POSTGRES_DB: swapcloset
+      POSTGRES_USER: swapcloset
+      POSTGRES_PASSWORD: swapcloset
+    ports:
+      - "5433:5432"
+    volumes:
+      - datos-swapcloset:/var/lib/postgresql/data
+
+volumes:
+  datos-swapcloset:
