@@ -45,7 +45,6 @@ public class ConfiguracionSeguridad {
                         // 1. Público para todo el mundo: login, registro, Swagger y errores
                         .requestMatchers("/api/v1/auth/**", "/error").permitAll()
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
-                        .requestMatchers("/uploads/**").permitAll() // temporal: lo quitaremos al crear /api/v1/fotos
 
                         // 2. Solo lectura pública: ver el catálogo, categorías, estilos y fotos
                         .requestMatchers(HttpMethod.GET,

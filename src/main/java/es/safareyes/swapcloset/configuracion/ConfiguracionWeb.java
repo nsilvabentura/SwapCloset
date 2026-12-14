@@ -1,17 +1,11 @@
 package es.safareyes.swapcloset.configuracion;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
-import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
 public class ConfiguracionWeb implements WebMvcConfigurer {
-
-    // Coge el valor de app.storage.dir del application.yml (./uploads)
-    @Value("${app.storage.dir}")
-    private String carpetaFotos;
 
     // Permite que el frontend (Angular, puerto 4200) pueda llamar a la API
     @Override
@@ -19,12 +13,5 @@ public class ConfiguracionWeb implements WebMvcConfigurer {
         registry.addMapping("/api/**")
                 .allowedOrigins("http://localhost:4200")
                 .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS");
-    }
-
-    // Hace que las fotos de la carpeta uploads se vean en http://localhost:8080/uploads/nombre.jpg
-    @Override
-    public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        registry.addResourceHandler("/uploads/**")
-                .addResourceLocations("file:" + carpetaFotos + "/");
     }
 }
