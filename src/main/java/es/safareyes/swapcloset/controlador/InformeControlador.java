@@ -1,7 +1,7 @@
 package es.safareyes.swapcloset.controlador;
 
-import es.safareyes.swapcloset.dto.ActividadMensualProyeccion;
-import es.safareyes.swapcloset.dto.RankingUsuarioProyeccion;
+import es.safareyes.swapcloset.dto.response.ActividadMensualProyeccion;
+import es.safareyes.swapcloset.dto.response.RankingUsuarioProyeccion;
 import es.safareyes.swapcloset.servicio.SolicitudServicio;
 import es.safareyes.swapcloset.servicio.UsuarioServicio;
 import io.swagger.v3.oas.annotations.Operation;

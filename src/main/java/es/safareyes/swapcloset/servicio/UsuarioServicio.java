@@ -1,9 +1,9 @@
 package es.safareyes.swapcloset.servicio;
 
-import es.safareyes.swapcloset.dto.ActualizarPerfilRequest;
-import es.safareyes.swapcloset.dto.PrendaTarjetaProyeccion;
-import es.safareyes.swapcloset.dto.RankingUsuarioProyeccion;
-import es.safareyes.swapcloset.dto.UsuarioResponse;
+import es.safareyes.swapcloset.dto.request.ActualizarPerfilRequest;
+import es.safareyes.swapcloset.dto.response.PrendaTarjetaProyeccion;
+import es.safareyes.swapcloset.dto.response.RankingUsuarioProyeccion;
+import es.safareyes.swapcloset.dto.response.UsuarioResponse;
 import es.safareyes.swapcloset.entidad.EstadoPublicacion;
 import es.safareyes.swapcloset.entidad.Estilo;
 import es.safareyes.swapcloset.entidad.Usuario;

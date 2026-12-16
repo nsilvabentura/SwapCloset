@@ -1,6 +1,6 @@
 package es.safareyes.swapcloset.mapper;
 
-import es.safareyes.swapcloset.dto.FotoResponse;
+import es.safareyes.swapcloset.dto.response.FotoResponse;
 import es.safareyes.swapcloset.entidad.FotoPrenda;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

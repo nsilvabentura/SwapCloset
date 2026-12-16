@@ -1,4 +1,4 @@
-package es.safareyes.swapcloset.dto;
+package es.safareyes.swapcloset.dto.response;
 import es.safareyes.swapcloset.entidad.*;
 public interface PrendaTarjetaProyeccion {
     Long getId();

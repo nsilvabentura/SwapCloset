@@ -1,23 +1,45 @@
-package es.safareyes.swapcloset.dto;
+package es.safareyes.swapcloset.dto.request;
 
+import es.safareyes.swapcloset.validacion.EdadMinima;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+import java.time.LocalDate;
 import java.util.Set;
 
-// Datos que se mandan en PUT /api/v1/usuarios/me
-public record ActualizarPerfilRequest(
+// Datos que se mandan en POST /api/v1/auth/registro
+public record RegistroRequest(
+
+        @NotBlank
+        @Size(min = 3, max = 50, message = "El nombre de usuario debe tener entre 3 y 50 caracteres")
+        String username,
+
+        @NotBlank
+        @Email(message = "El email no tiene un formato válido")
+        String email,
+
+        @NotBlank
+        @Size(min = 6, message = "La contraseña debe tener al menos 6 caracteres")
+        String password,
 
         @NotBlank String nombre,
         @NotBlank String apellidos,
         @NotBlank String ciudad,
+
+        // RN-01: nadie menor de 16 años (validador hecho por nosotros)
+        @NotNull
+        @EdadMinima(16)
+        LocalDate fechaNacimiento,
+
         @Size(max = 255) String biografia,
 
-        // RN-02: tallas válidas (si no se manda la talla, se deja vacía y no pasa nada)
+        // RN-02: tallas válidas (opcionales)
         @Pattern(regexp = "XS|S|M|L|XL|XXL", message = "La talla de camiseta debe ser XS, S, M, L, XL o XXL")
         String tallaCamiseta,
 

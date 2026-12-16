@@ -1,8 +1,8 @@
 package es.safareyes.swapcloset.controlador;
 
-import es.safareyes.swapcloset.dto.ActualizarPerfilRequest;
-import es.safareyes.swapcloset.dto.PrendaTarjetaProyeccion;
-import es.safareyes.swapcloset.dto.UsuarioResponse;
+import es.safareyes.swapcloset.dto.request.ActualizarPerfilRequest;
+import es.safareyes.swapcloset.dto.response.PrendaTarjetaProyeccion;
+import es.safareyes.swapcloset.dto.response.UsuarioResponse;
 import es.safareyes.swapcloset.servicio.UsuarioServicio;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

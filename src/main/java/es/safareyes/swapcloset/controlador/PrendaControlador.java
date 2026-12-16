@@ -1,8 +1,8 @@
 package es.safareyes.swapcloset.controlador;
 
-import es.safareyes.swapcloset.dto.FotoResponse;
-import es.safareyes.swapcloset.dto.PrendaRequest;
-import es.safareyes.swapcloset.dto.PrendaResponse;
+import es.safareyes.swapcloset.dto.response.FotoResponse;
+import es.safareyes.swapcloset.dto.request.PrendaRequest;
+import es.safareyes.swapcloset.dto.response.PrendaResponse;
 import es.safareyes.swapcloset.entidad.EstadoUso;
 import es.safareyes.swapcloset.entidad.Modalidad;
 import es.safareyes.swapcloset.servicio.PrendaServicio;

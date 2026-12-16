@@ -1,6 +1,6 @@
 package es.safareyes.swapcloset.controlador;
 
-import es.safareyes.swapcloset.dto.ArchivoDescarga;
+import es.safareyes.swapcloset.dto.response.ArchivoDescarga;
 import es.safareyes.swapcloset.servicio.PrendaServicio;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

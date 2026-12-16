@@ -1,4 +1,4 @@
-package es.safareyes.swapcloset.dto;
+package es.safareyes.swapcloset.dto.response;
 
 import org.springframework.core.io.Resource;
 

@@ -1,7 +1,7 @@
 package es.safareyes.swapcloset.servicio;
 
-import es.safareyes.swapcloset.dto.CategoriaResumenDTO;
-import es.safareyes.swapcloset.dto.EstiloDTO;
+import es.safareyes.swapcloset.dto.response.CategoriaResumenDTO;
+import es.safareyes.swapcloset.dto.response.EstiloDTO;
 import es.safareyes.swapcloset.entidad.EstadoPublicacion;
 import es.safareyes.swapcloset.entidad.Estilo;
 import es.safareyes.swapcloset.mapper.SwapMapper;

@@ -1,7 +1,7 @@
 package es.safareyes.swapcloset.controlador;
 
-import es.safareyes.swapcloset.dto.SolicitudRequest;
-import es.safareyes.swapcloset.dto.SolicitudResponse;
+import es.safareyes.swapcloset.dto.request.SolicitudRequest;
+import es.safareyes.swapcloset.dto.response.SolicitudResponse;
 import es.safareyes.swapcloset.entidad.EstadoSolicitud;
 import es.safareyes.swapcloset.servicio.SolicitudServicio;
 import io.swagger.v3.oas.annotations.Operation;

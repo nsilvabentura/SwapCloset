@@ -1,7 +1,7 @@
 package es.safareyes.swapcloset.controlador;
 
-import es.safareyes.swapcloset.dto.CategoriaResumenDTO;
-import es.safareyes.swapcloset.dto.EstiloDTO;
+import es.safareyes.swapcloset.dto.response.CategoriaResumenDTO;
+import es.safareyes.swapcloset.dto.response.EstiloDTO;
 import es.safareyes.swapcloset.servicio.CatalogoServicio;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

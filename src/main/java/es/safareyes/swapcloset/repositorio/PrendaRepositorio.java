@@ -1,6 +1,6 @@
 package es.safareyes.swapcloset.repositorio;
 
-import es.safareyes.swapcloset.dto.PrendaTarjetaProyeccion;
+import es.safareyes.swapcloset.dto.response.PrendaTarjetaProyeccion;
 import es.safareyes.swapcloset.entidad.EstadoPublicacion;
 import es.safareyes.swapcloset.entidad.Prenda;
 import org.springframework.data.jpa.repository.EntityGraph;

@@ -1,8 +1,8 @@
 package es.safareyes.swapcloset.servicio;
 
-import es.safareyes.swapcloset.dto.ActividadMensualProyeccion;
-import es.safareyes.swapcloset.dto.SolicitudRequest;
-import es.safareyes.swapcloset.dto.SolicitudResponse;
+import es.safareyes.swapcloset.dto.response.ActividadMensualProyeccion;
+import es.safareyes.swapcloset.dto.request.SolicitudRequest;
+import es.safareyes.swapcloset.dto.response.SolicitudResponse;
 import es.safareyes.swapcloset.entidad.EstadoPublicacion;
 import es.safareyes.swapcloset.entidad.EstadoSolicitud;
 import es.safareyes.swapcloset.entidad.Modalidad;

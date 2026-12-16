@@ -1,8 +1,8 @@
 package es.safareyes.swapcloset.controlador;
 
-import es.safareyes.swapcloset.dto.AuthResponse;
-import es.safareyes.swapcloset.dto.LoginRequest;
-import es.safareyes.swapcloset.dto.RegistroRequest;
+import es.safareyes.swapcloset.dto.response.AuthResponse;
+import es.safareyes.swapcloset.dto.request.LoginRequest;
+import es.safareyes.swapcloset.dto.request.RegistroRequest;
 import es.safareyes.swapcloset.servicio.AuthServicio;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

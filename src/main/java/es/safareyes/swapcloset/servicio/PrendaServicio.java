@@ -1,10 +1,10 @@
 package es.safareyes.swapcloset.servicio;
 
 import es.safareyes.swapcloset.almacenamiento.AlmacenamientoServicio;
-import es.safareyes.swapcloset.dto.ArchivoDescarga;
-import es.safareyes.swapcloset.dto.FotoResponse;
-import es.safareyes.swapcloset.dto.PrendaRequest;
-import es.safareyes.swapcloset.dto.PrendaResponse;
+import es.safareyes.swapcloset.dto.response.ArchivoDescarga;
+import es.safareyes.swapcloset.dto.response.FotoResponse;
+import es.safareyes.swapcloset.dto.request.PrendaRequest;
+import es.safareyes.swapcloset.dto.response.PrendaResponse;
 import es.safareyes.swapcloset.entidad.Categoria;
 import es.safareyes.swapcloset.entidad.EstadoPublicacion;
 import es.safareyes.swapcloset.entidad.EstadoSolicitud;

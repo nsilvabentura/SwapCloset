@@ -1,3 +1,3 @@
-package es.safareyes.swapcloset.dto;
+package es.safareyes.swapcloset.dto.request;
 import jakarta.validation.constraints.NotBlank;
 public record LoginRequest(@NotBlank String username, @NotBlank String password) {}

@@ -1,8 +1,8 @@
 package es.safareyes.swapcloset.servicio;
 
-import es.safareyes.swapcloset.dto.AuthResponse;
-import es.safareyes.swapcloset.dto.LoginRequest;
-import es.safareyes.swapcloset.dto.RegistroRequest;
+import es.safareyes.swapcloset.dto.response.AuthResponse;
+import es.safareyes.swapcloset.dto.request.LoginRequest;
+import es.safareyes.swapcloset.dto.request.RegistroRequest;
 import es.safareyes.swapcloset.entidad.Rol;
 import es.safareyes.swapcloset.entidad.Usuario;
 import es.safareyes.swapcloset.excepcion.ConflictoException;

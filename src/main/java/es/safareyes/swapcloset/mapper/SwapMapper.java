@@ -1,15 +1,15 @@
 package es.safareyes.swapcloset.mapper;
 
-import es.safareyes.swapcloset.dto.ActualizarPerfilRequest;
-import es.safareyes.swapcloset.dto.EstiloDTO;
-import es.safareyes.swapcloset.dto.MensajeResponse;
-import es.safareyes.swapcloset.dto.NotificacionResponse;
-import es.safareyes.swapcloset.dto.PrendaRequest;
-import es.safareyes.swapcloset.dto.PrendaResponse;
-import es.safareyes.swapcloset.dto.RegistroRequest;
-import es.safareyes.swapcloset.dto.SolicitudResponse;
-import es.safareyes.swapcloset.dto.UsuarioResponse;
-import es.safareyes.swapcloset.dto.ValoracionResponse;
+import es.safareyes.swapcloset.dto.request.ActualizarPerfilRequest;
+import es.safareyes.swapcloset.dto.response.EstiloDTO;
+import es.safareyes.swapcloset.dto.response.MensajeResponse;
+import es.safareyes.swapcloset.dto.response.NotificacionResponse;
+import es.safareyes.swapcloset.dto.request.PrendaRequest;
+import es.safareyes.swapcloset.dto.response.PrendaResponse;
+import es.safareyes.swapcloset.dto.request.RegistroRequest;
+import es.safareyes.swapcloset.dto.response.SolicitudResponse;
+import es.safareyes.swapcloset.dto.response.UsuarioResponse;
+import es.safareyes.swapcloset.dto.response.ValoracionResponse;
 import es.safareyes.swapcloset.entidad.Estilo;
 import es.safareyes.swapcloset.entidad.Mensaje;
 import es.safareyes.swapcloset.entidad.Notificacion;

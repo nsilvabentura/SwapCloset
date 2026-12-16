@@ -1,10 +1,10 @@
 package es.safareyes.swapcloset.controlador;
 
-import es.safareyes.swapcloset.dto.MensajeRequest;
-import es.safareyes.swapcloset.dto.MensajeResponse;
-import es.safareyes.swapcloset.dto.NotificacionResponse;
-import es.safareyes.swapcloset.dto.ValoracionRequest;
-import es.safareyes.swapcloset.dto.ValoracionResponse;
+import es.safareyes.swapcloset.dto.request.MensajeRequest;
+import es.safareyes.swapcloset.dto.response.MensajeResponse;
+import es.safareyes.swapcloset.dto.response.NotificacionResponse;
+import es.safareyes.swapcloset.dto.request.ValoracionRequest;
+import es.safareyes.swapcloset.dto.response.ValoracionResponse;
 import es.safareyes.swapcloset.servicio.InteraccionServicio;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
