@@ -158,7 +158,7 @@ public class PrendaServicio {
         FotoPrenda foto = new FotoPrenda();
         foto.setNombreOriginal(archivo.getOriginalFilename());
         foto.setClaveDisco(nombreEnDisco);
-        foto.setTipoMime(archivo.getContentType());
+        foto.setTipoMime(almacenamientoServicio.tipoSegunExtension(nombreEnDisco));
         foto.setTamanoBytes(archivo.getSize());
         foto.setOrden((int) fotosActuales + 1);
         foto.setPrenda(prenda);

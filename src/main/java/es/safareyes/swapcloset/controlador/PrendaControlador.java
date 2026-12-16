@@ -58,7 +58,7 @@ public class PrendaControlador {
 
     // POST /api/v1/prendas -> publicar una prenda nueva (se crea en BORRADOR)
     @PostMapping
-    @PreAuthorize("hasAnyRole('USUARIO', 'ADMIN')")
+    @PreAuthorize("hasAnyAuthority('USUARIO', 'ADMIN')")
     public ResponseEntity<PrendaResponse> crear(@Valid @RequestBody PrendaRequest datos) {
         PrendaResponse prenda = prendaServicio.crear(datos);
         URI ubicacion = URI.create("/api/v1/prendas/" + prenda.id());

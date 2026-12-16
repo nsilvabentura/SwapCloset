@@ -30,9 +30,12 @@ public class AlmacenamientoServicio {
 
     // Guarda la foto en disco con un nombre nuevo y devuelve ese nombre
     public String guardar(MultipartFile archivo) {
-        // 1. Comprobar el tipo
+        // 1. Comprobar el tipo. Algunos programas (como Postman) mandan las imágenes
+        //    como "application/octet-stream" (fichero genérico): en ese caso decide la extensión
         String tipo = archivo.getContentType();
-        if (tipo == null || !TIPOS_PERMITIDOS.contains(tipo)) {
+        boolean esImagen = tipo != null && TIPOS_PERMITIDOS.contains(tipo);
+        boolean esGenerico = tipo == null || tipo.equals("application/octet-stream");
+        if (!esImagen && !esGenerico) {
             throw new FicheroNoValidoException("Solo se permiten imágenes JPG, PNG o WEBP");
         }
 
@@ -56,6 +59,18 @@ public class AlmacenamientoServicio {
 
         log.info("Foto guardada en disco: {}", nombreEnDisco);
         return nombreEnDisco;
+    }
+
+    // El tipo de la imagen según su extensión (para guardarlo en la BD y descargarla bien)
+    public String tipoSegunExtension(String nombreFichero) {
+        String extension = obtenerExtension(nombreFichero);
+        if (extension.equals("png")) {
+            return "image/png";
+        }
+        if (extension.equals("webp")) {
+            return "image/webp";
+        }
+        return "image/jpeg";
     }
 
     // Devuelve el fichero para poder descargarlo
