@@ -6,6 +6,8 @@ import es.safareyes.swapcloset.dto.NotificacionResponse;
 import es.safareyes.swapcloset.dto.ValoracionRequest;
 import es.safareyes.swapcloset.dto.ValoracionResponse;
 import es.safareyes.swapcloset.servicio.InteraccionServicio;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -23,6 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
 
+@Tag(name = "Chat, valoraciones y notificaciones")
 @RestController
 @RequestMapping("/api/v1")
 @RequiredArgsConstructor
@@ -33,6 +36,7 @@ public class InteraccionControlador {
     // ---------- CHAT ----------
 
     // GET /api/v1/solicitudes/5/mensajes?page=0&size=20 -> conversación de una solicitud
+    @Operation(summary = "Ver los mensajes del chat de una solicitud (paginado)")
     @GetMapping("/solicitudes/{id}/mensajes")
     public Page<MensajeResponse> listarMensajes(@PathVariable Long id,
                                                 @PageableDefault(size = 20) Pageable paginacion) {
@@ -40,6 +44,7 @@ public class InteraccionControlador {
     }
 
     // POST /api/v1/solicitudes/5/mensajes -> enviar un mensaje (201)
+    @Operation(summary = "Enviar un mensaje en el chat de una solicitud")
     @PostMapping("/solicitudes/{id}/mensajes")
     public ResponseEntity<MensajeResponse> enviarMensaje(@PathVariable Long id,
                                                          @Valid @RequestBody MensajeRequest datos) {
@@ -51,6 +56,7 @@ public class InteraccionControlador {
     // ---------- VALORACIONES ----------
 
     // POST /api/v1/solicitudes/5/valoraciones -> valorar a la otra persona (201)
+    @Operation(summary = "Valorar a la otra persona (solo si la solicitud está FINALIZADA)")
     @PostMapping("/solicitudes/{id}/valoraciones")
     public ResponseEntity<ValoracionResponse> valorar(@PathVariable Long id,
                                                       @Valid @RequestBody ValoracionRequest datos) {
@@ -62,6 +68,7 @@ public class InteraccionControlador {
     // ---------- NOTIFICACIONES ----------
 
     // GET /api/v1/notificaciones?leida=false -> mis notificaciones (si no pones leida, salen todas)
+    @Operation(summary = "Ver mis notificaciones (se puede filtrar por leída)")
     @GetMapping("/notificaciones")
     public Page<NotificacionResponse> listarNotificaciones(@RequestParam(required = false) Boolean leida,
                                                            @PageableDefault(size = 15) Pageable paginacion) {
@@ -69,6 +76,7 @@ public class InteraccionControlador {
     }
 
     // PATCH /api/v1/notificaciones/7/leida -> marcar una notificación como leída (204)
+    @Operation(summary = "Marcar una notificación como leída")
     @PatchMapping("/notificaciones/{id}/leida")
     public ResponseEntity<Void> marcarLeida(@PathVariable Long id) {
         interaccionServicio.marcarNotificacionLeida(id);
