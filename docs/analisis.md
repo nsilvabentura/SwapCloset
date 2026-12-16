@@ -57,8 +57,7 @@ quién valora, a quién valora y fecha.
 - Solicitud – Valoracion: **1:N**. Como mucho 2 valoraciones, una por cada persona.
 - Usuario – Notificacion: **1:N**.
 
-El diagrama está en `diagrama-er.png`.
-
+El diagrama está en `diagrama-ER.png`.
 ## Qué pasa al borrar
 
 - Si se borra una prenda, se borran sus fotos (CASCADE).

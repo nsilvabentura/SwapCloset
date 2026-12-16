@@ -44,7 +44,7 @@ La contraseña de todos es **password**.
 
 ## Diagrama E/R
 
-![Diagrama E/R](docs/diagrama-er.png)
+![Diagrama E/R](docs/diagrama-ER.png)
 
 El análisis completo (entidades, relaciones y reglas) está en `docs/analisis.md`.
 
