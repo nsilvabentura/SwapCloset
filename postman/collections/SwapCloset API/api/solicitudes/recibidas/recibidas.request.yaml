@@ -1,8 +1,0 @@
-$kind: http-request
-url: "{{baseUrl}}/api/solicitudes/recibidas"
-method: GET
-headers:
-  Accept: "*/*"
-settings: {}
-examples: ./.resources/recibidas.resources/examples
-order: 1000

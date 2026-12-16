@@ -1,8 +1,0 @@
-$kind: http-request
-url: "{{baseUrl}}/api/prendas/:id"
-method: DELETE
-pathVariables:
-  id: "9390"
-settings: {}
-examples: ./.resources/retirar.resources/examples
-order: 5000
