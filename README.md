@@ -1,151 +1,106 @@
 # SwapCloset · Backend
 
-API REST para intercambiar y prestar ropa entre personas.
-Proyecto Integrado Backend · 2º DAM · Nicolás Silva Bentura
+API REST para cambiar y prestar ropa entre personas.
+Proyecto Integrado de Backend de 2º DAM, hecho por Nicolás Silva Bentura.
 
-## Tecnologías
+Está hecho con Java 21, Spring Boot 3, PostgreSQL 16 (en Docker), JPA, Lombok, MapStruct,
+Spring Security con JWT y Swagger.
 
-- Java 21
-- Spring Boot 3 (Web, Data JPA, Security, Validation)
-- PostgreSQL 16 en Docker
-- Lombok y MapStruct
-- JWT (librería JJWT)
-- Swagger (springdoc)
+## Cómo arrancarlo
 
-## Cómo arrancar el proyecto
-
-### 1. Levantar la base de datos
-
-Hay que tener Docker Desktop abierto. En la terminal, dentro de la carpeta del proyecto:
+**1. Base de datos.** Con Docker Desktop abierto, en la carpeta del proyecto:
 
 ```
 docker compose up -d
 ```
 
-Esto crea un PostgreSQL 16 en el puerto **5433**:
+Se crea un PostgreSQL en el puerto **5433** (base `swapcloset`, usuario `swapcloset`,
+contraseña `swapcloset`). Uso el 5433 para que no choque si ya hay otro PostgreSQL instalado.
+Las tablas y los datos se cargan solos al arrancar la app con `schema.sql` y `data.sql`.
 
-| Dato | Valor |
-|---|---|
-| Base de datos | swapcloset |
-| Usuario | swapcloset |
-| Contraseña | swapcloset |
+**2. Variable de entorno.** La clave del JWT no está en el código para no subirla a GitHub.
+Hay que crear la variable `JWT_SECRET` con una clave de al menos 32 caracteres:
 
-Las tablas y los datos de prueba se crean solos cada vez que arranca la app (`schema.sql` y `data.sql`).
+- En IntelliJ: Edit Configurations → Environment variables → `JWT_SECRET=...`
+- En la terminal (PowerShell): `$env:JWT_SECRET="tu_clave_de_32_caracteres_o_mas"`
 
-### 2. Variable de entorno
-
-La clave del JWT no está en el código. En IntelliJ hay que ir a **Edit Configurations → Environment variables** y añadir:
+**3. Arrancar.**
 
 ```
-JWT_SECRET=una_clave_de_al_menos_32_caracteres
+./mvnw spring-boot:run
 ```
 
-### 3. Ejecutar
-
-Se ejecuta `SwapClosetApplication`. La API queda en `http://localhost:8080`.
-
+La API queda en `http://localhost:8080`.
 - Swagger: http://localhost:8080/swagger-ui.html
 - Postman: importar `postman/SwapCloset.postman_collection.json`
 
 ## Usuarios de prueba
 
-Todos tienen la contraseña **password**.
+La contraseña de todos es **password**.
 
-| Usuario | Rol |
-|---|---|
-| mariana | ADMIN |
-| mod_ana | MODERADOR |
-| carlos99, lucia_v, pablo_r, elena_m... | USUARIO |
+- `mariana` → ADMIN
+- `mod_ana` → MODERADOR
+- `carlos99`, `lucia_v`, `pablo_r`, `elena_m`, `javi_s`, `sofia_d`, `diego_t`, `clara_f` → USUARIO
 
-## Organización del código
+## Diagrama E/R
 
-| Carpeta | Qué hay |
-|---|---|
-| configuracion | Swagger y CORS (para Angular en localhost:4200) |
-| controlador | Los endpoints de la API |
-| dto | Lo que entra y sale en JSON |
-| entidad | Las tablas como clases Java |
-| excepcion | Mis excepciones y el manejador de errores |
-| mapper | MapStruct: pasa de entidad a DTO y al revés |
-| repositorio | Las consultas a la base de datos |
-| seguridad | Login con JWT |
-| servicio | Las reglas de negocio |
-| almacenamiento | Guardar y leer las fotos del disco |
-| programador | La tarea programada diaria |
+![Diagrama E/R](docs/diagrama-er.png)
 
-## Endpoints principales
+El análisis completo (entidades, relaciones y reglas) está en `docs/analisis.md`.
 
-| Método | Ruta | Quién |
-|---|---|---|
-| POST | /api/v1/auth/registro | Cualquiera |
-| POST | /api/v1/auth/login | Cualquiera |
-| GET | /api/v1/prendas | Cualquiera (catálogo con filtros y paginación) |
-| GET | /api/v1/prendas/{id} | Cualquiera |
-| POST | /api/v1/prendas | USUARIO, ADMIN |
-| PUT / DELETE | /api/v1/prendas/{id} | Dueño (o MOD/ADMIN para retirar) |
-| POST / DELETE | /api/v1/prendas/{id}/fotos | Dueño |
-| GET | /api/v1/fotos/{id} | Cualquiera |
-| GET | /api/v1/categorias, /api/v1/estilos | Cualquiera |
-| GET / PUT | /api/v1/usuarios/me | Logueado |
-| GET | /api/v1/usuarios/afines | Logueado |
-| PATCH | /api/v1/usuarios/{id}/desactivar | ADMIN, MODERADOR |
-| POST | /api/v1/solicitudes | USUARIO, ADMIN |
-| GET | /api/v1/solicitudes?bandeja=&estado= | Logueado |
-| PATCH | /api/v1/solicitudes/{id}/estado?estado= | Según la regla |
-| GET / POST | /api/v1/solicitudes/{id}/mensajes | Las dos personas de la solicitud |
-| POST | /api/v1/solicitudes/{id}/valoraciones | Las dos personas de la solicitud |
-| GET | /api/v1/notificaciones | Logueado |
-| GET | /api/v1/informes/actividad, /ranking | ADMIN, MODERADOR |
+## Consultas
 
-## Consultas a la base de datos
+| Tipo | Repositorio | Método | La usa |
+|---|---|---|---|
+| Q1 derivada | UsuarioRepositorio | `findByUsername` | Login y filtro JWT |
+| Q1 derivada | UsuarioRepositorio | `existsByUsernameIgnoreCase`, `existsByEmailIgnoreCase` | POST /auth/registro |
+| Q1 derivada | SolicitudRepositorio | `existsBySolicitanteIdAndPrendaSolicitadaIdAndEstado` | POST /solicitudes |
+| Q1 derivada | SolicitudRepositorio | `countBySolicitanteIdAndTipoAndEstadoIn` | POST /solicitudes (máximo 3 préstamos) |
+| Q1 derivada | SolicitudRepositorio | `findBySolicitanteIdOrderByCreadaEnDesc` | GET /solicitudes?bandeja=enviadas |
+| Q1 derivada | SolicitudRepositorio | `findByTipoAndEstadoAndFechaFin...`, `findByTipoAndEstadoAndFechaFinBefore` | Tarea diaria |
+| Q1 derivada | ValoracionRepositorio | `existsBySolicitudIdAndEvaluadorId` | POST /solicitudes/{id}/valoraciones |
+| Q2 JPQL JOIN | SolicitudRepositorio | `buscarRecibidas` | GET /solicitudes?bandeja=recibidas |
+| Q2 JPQL GROUP BY | UsuarioRepositorio | `buscarAfines` | GET /usuarios/afines |
+| Q2 JPQL GROUP BY | CategoriaRepositorio | `listarConContador` | GET /categorias |
+| Q2 JPQL AVG | ValoracionRepositorio | `obtenerMedia` | GET /usuarios/{id} y /usuarios/me |
+| Q3 nativa | SolicitudRepositorio | `informeActividadMensual` | GET /informes/actividad |
+| Q3 nativa | UsuarioRepositorio | `rankingDelMes` | GET /informes/ranking |
+| Q4 @Modifying | SolicitudRepositorio | `rechazarOtrasPendientes` | PATCH /solicitudes/{id}/estado (aceptar) |
+| Q4 @Modifying | SolicitudRepositorio | `cancelarPendientesDePrenda` | DELETE /prendas/{id} |
+| Q4 @Modifying | SolicitudRepositorio | `caducarPendientesAntiguas` | Tarea diaria |
+| Q5 proyección interfaz | PrendaRepositorio | `findByPropietarioIdAndEstadoPublicacionNot` | GET /usuarios/{id}/prendas |
+| Q5 proyección interfaz | PrendaRepositorio | `findByPropietarioIdAndEstadoPublicacion` | GET /usuarios/me/prendas-disponibles |
+| Q5 SELECT new | CategoriaRepositorio | `listarConContador` (CategoriaResumenDTO) | GET /categorias |
+| Q6 paginación | MensajeRepositorio | `findBySolicitudIdOrderByEnviadoEnAsc` | GET /solicitudes/{id}/mensajes |
+| Q6 paginación | NotificacionRepositorio | `findByDestinatarioId...` | GET /notificaciones?leida= |
+| Q7 Specification | PrendaRepositorio + PrendaSpecs | `findAll(filtros, paginacion)` | GET /prendas (catálogo con filtros) |
+| Q8 @EntityGraph | PrendaRepositorio | `findConDetalleById` | GET /prendas/{id} |
 
-| Tipo | Dónde | Para qué |
-|---|---|---|
-| Q1 · Métodos derivados | UsuarioRepositorio, SolicitudRepositorio, PrendaRepositorio... | `findByUsername`, `existsByEmailIgnoreCase`, `countBySolicitanteIdAndTipoAndEstadoIn`... |
-| Q2 · JPQL con JOIN | `buscarRecibidas` | Solicitudes que me han hecho a mí |
-| Q2 · JPQL con COUNT + GROUP BY | `buscarAfines` | Usuarios con estilos parecidos a los míos |
-| Q2 · JPQL con COUNT + GROUP BY | `listarConContador` | Categorías con su número de prendas |
-| Q2 · JPQL con AVG | `ValoracionRepositorio` | Media de valoraciones de un usuario |
-| Q3 · SQL nativo | `informeActividadMensual` | Intercambios y préstamos por mes y categoría (DATE_TRUNC, TO_CHAR) |
-| Q3 · SQL nativo | `rankingDelMes` | Los 5 usuarios que más publican este mes (LIMIT) |
-| Q4 · @Modifying | `rechazarOtrasPendientes` | Al aceptar una solicitud, rechaza las demás de esa prenda |
-| Q4 · @Modifying | `caducarPendientesAntiguas` | Caduca solicitudes de hace más de 7 días |
-| Q4 · @Modifying | `cancelarPendientesDePrenda` | Al retirar una prenda, cancela sus solicitudes |
-| Q5 · Proyección interfaz | `PrendaTarjetaProyeccion`, `RankingUsuarioProyeccion`, `ActividadMensualProyeccion` | Traer solo los campos que hacen falta |
-| Q5 · Proyección SELECT new | `CategoriaResumenDTO` | Categoría + contador |
-| Q6 · Paginación | Catálogo, mensajes, notificaciones | `Pageable` con `page`, `size` y `sort` |
-| Q7 · Specification | `PrendaSpecs` | Filtros del catálogo: categoría, talla, estado, modalidad, ciudad, estilo |
-| Q8 · @EntityGraph | `findConDetalleById` | Prenda con fotos, dueño y categoría en una sola consulta (evita N+1) |
+Las consultas en SQL normal (las que usé de base para las nativas) están en `docs/consultas.sql`.
 
 ## Tarea programada
 
-`programador/TareasProgramadas` se ejecuta **todos los días a las 08:00** (`app.cron.diario` en `application.yml`) y hace tres cosas:
+Todos los días a las 8:00 se ejecuta una revisión que:
+1. caduca las solicitudes que llevan más de 7 días pendientes,
+2. avisa de los préstamos que vencen mañana,
+3. marca como retrasados los préstamos que ya han vencido y avisa a las dos personas.
 
-1. Las solicitudes **pendientes de hace más de 7 días** pasan a **CADUCADA**.
-2. Los **préstamos que vencen mañana** reciben un aviso. Solo se avisa una vez.
-3. Los **préstamos ya vencidos** pasan a **RETRASADA** y se avisa a las dos personas.
-
-## Errores
-
-Todos los errores se devuelven con el formato **ProblemDetail**:
-
-| Código | Cuándo |
-|---|---|
-| 400 | Datos mal enviados (validación) |
-| 401 | Sin token o token incorrecto |
-| 403 | No tienes permiso |
-| 404 | No existe |
-| 409 | Ya existe (usuario repetido, valoración repetida...) |
-| 413 | Foto de más de 5 MB |
-| 415 | El archivo no es una imagen |
-| 422 | Se incumple una regla de negocio |
+Para probarla hay un perfil `dev` que la ejecuta cada minuto. Lo explico en `docs/tareas.md`.
 
 ## Decisiones que he tomado
 
-- **Docker para la base de datos.** Así funciona igual en casa y en clase sin depender de la contraseña del PostgreSQL de cada ordenador.
-- **Puerto 5433.** Para no chocar con un PostgreSQL que ya esté instalado en el 5432.
-- **La clave JWT va en una variable de entorno.** Así no se sube a GitHub.
-- **Fotos guardadas en disco**, en la carpeta `uploads/` (que no se sube a Git). Se descargan por `/api/v1/fotos/{id}`.
-- **Primera foto = prenda publicada.** Una prenda se crea en BORRADOR y pasa a DISPONIBLE al subir la primera foto. Si se borran todas las fotos, vuelve a BORRADOR.
-- **Roles sin `ROLE_`.** Se usa `hasAnyAuthority('ADMIN')`, como en clase.
-- **La base se reinicia al arrancar.** `schema.sql` borra y crea las tablas, así siempre se prueba con los mismos datos.
+- **Docker para la base de datos**, para que funcione igual en casa y en clase.
+- **Las fotos se guardan en disco** (carpeta `uploads/`, que no se sube a Git). En la base
+  de datos solo guardo su nombre, tipo y tamaño. Se descargan con `GET /api/v1/fotos/{id}`.
+- **Una prenda nueva está en BORRADOR** y pasa sola a DISPONIBLE al subir la primera foto.
+  Si se borran todas las fotos, vuelve a BORRADOR.
+- **Las prendas no se borran, se retiran** (estado RETIRADA), y los usuarios se desactivan.
+  Así no se pierde el historial de solicitudes.
+- **Los roles no llevan `ROLE_`** y uso `hasAnyAuthority`, como en clase.
+- **La base se reinicia cada vez que arranca la app**, porque `schema.sql` borra y crea
+  las tablas. Así siempre pruebo con los mismos datos.
+- **No he desnormalizado nada.** La reputación (media de estrellas) no la guardo,
+  la calculo con `AVG` cada vez.
+- **Los errores salen con ProblemDetail**: 400 validación, 401 sin login, 403 sin permiso,
+  404 no existe, 409 repetido, 413 foto demasiado grande, 415 no es una imagen
+  y 422 regla de negocio.

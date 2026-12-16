@@ -1,0 +1,4 @@
+
+app:
+  cron:
+    diario: "0 * * * * *"
